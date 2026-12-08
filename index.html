@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>De Lugdunum à Rome</title>
-<meta name="claude:search" content="Parcours d'apprentissage interactif en forme de voyage sur une voie romaine, de Lugdunum (Lyon) à Rome, pour réviser une fiche d'histoire sur Rome, de la République à l'Empire, et l'intégration des peuples conquis. Chaque étape a un paysage romain stylisé, une leçon, des exercices de mémorisation, compréhension, application et analyse, puis une récompense : blague ou mini-jeu (chiffres romains, memory latin, code de César). Carte routière, jauge de distance et diplôme à l'arrivée.">
+<meta name="claude:search" content="Parcours d'apprentissage interactif en forme de voyage sur une voie romaine, de Lugdunum (Lyon) à Rome, pour réviser une fiche d'histoire sur Rome, de la République à l'Empire, et l'intégration des peuples conquis. Sur ordinateur, tout tient dans un écran : carte et jauge à gauche, étape à droite sur un paysage romain stylisé. Chaque étape propose lecture, mémorisation, compréhension, application et analyse, puis une récompense : blague ou mini-jeu (chiffres romains, memory latin, code de César). Diplôme à l'arrivée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,115 +12,129 @@
    IDEA: une carte routière romaine (façon table de Peutinger) : chaque relais de la voie est une sous-partie de la fiche.
    PICTURE: la carte de Lugdunum à Roma avec le voyageur ; chaque étape s'ouvre sur un paysage romain stylisé.
    COLOUR and TYPE: rouge pompéien, terre ocre, mer turquoise, or pour la réussite ; Cinzel + Source Sans 3.
-   LAYOUT: bandeau rouge (titre, carte, jauge), puis l'étape en une colonne posée sur son paysage. */
+   LAYOUT: sur ordinateur, un seul écran sans défilement : colonne rouge (titre, carte, jauge) à gauche, étape à droite. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141118);--ink:light-dark(#1f1a24,#f1ece6);--mut:light-dark(#5d5663,#b7aebd);--red:light-dark(#9e2a2b,#7d1f22);--hi:light-dark(#9e2a2b,#f08b80);--gold:#e2a72e;--card:light-dark(#f4f3f6,#211d27);--line:light-dark(#dcd8df,#3a3441);--ok:light-dark(#22784a,#5fcf8f);--ko:light-dark(#b9322a,#ff7b6e);--land:light-dark(#f1e2c2,#3a3226);--sea:light-dark(#3f93a3,#1d4f5a);--mtn:light-dark(#b9a585,#6d5f4b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+html{font-size:16px}
+@media (min-width:900px){html{font-size:clamp(13.5px,2.25vh,17px)}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
-.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
-.wrap{max-width:1040px;margin:0 auto}
 button,select,input{font:inherit;color:inherit}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;cursor:pointer}
+button{min-height:2.5rem;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:.35rem .9rem;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
 .pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:900px){body{display:grid;grid-template-columns:minmax(380px,40%) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--red);color:#fff}
-.hero h1{font-size:clamp(30px,5vw,50px)}
-.hero p{margin:8px 0 0;max-width:66ch;opacity:.92}
-.mapw{margin-top:20px;border-radius:16px;overflow-x:auto;background:var(--land);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.mapw svg{display:block;width:100%;min-width:820px;height:auto}
+.side{background:var(--red);color:#fff;padding:clamp(14px,2.6vh,28px) clamp(16px,2vw,28px);display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
+@media (min-width:900px){.side{height:100vh;height:100dvh;overflow:hidden}}
+.side h1{font-size:clamp(1.6rem,3.6vh,2.4rem)}
+.side p{margin:0;opacity:.92}
+.mapw{border-radius:14px;overflow-x:auto;background:var(--land);box-shadow:0 8px 24px rgba(0,0,0,.25);flex:none}
+.mapw svg{display:block;width:100%;height:auto}
+@media (max-width:899px){.mapw svg{min-width:640px}}
 .mapw text{font-family:Cinzel,Georgia,serif;font-weight:700}
 .nd{cursor:pointer}.nd.lock{cursor:not-allowed}
 .nd:hover circle.c,.nd:focus circle.c{stroke-width:5}
 .trav{animation:hop .9s ease-out}
 @keyframes hop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
-.maphint{font-size:14px;opacity:.85;margin-top:8px}
-.gauge{margin-top:16px}
-.gauge .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:700;margin-bottom:6px}
-.gauge .pct{font-family:Cinzel,Georgia,serif;font-size:22px;color:var(--gold)}
-.gauge .bar{height:16px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.hint{font-size:.85rem;opacity:.85}
+.gauge .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-weight:700;margin-bottom:5px;font-size:.92rem}
+.gauge .pct{font-family:Cinzel,Georgia,serif;font-size:1.3rem;color:var(--gold)}
+.gauge .bar{height:14px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
 .gauge .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c98a17,#f2c14e);transition:width .6s ease}
+.tools{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;opacity:.9}
+.tools input{font-size:16px;min-height:2.2rem;border-radius:8px;border:0;padding:2px 8px;width:7.5rem;color:#1f1a24;background:#fff}
+.tools button{min-height:2.2rem;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff;font-size:.8rem}
+.credits{font-size:.72rem;opacity:.75;margin:0}
 </style>
-<header class="hero band">
- <div class="wrap">
-  <h1>De Lugdunum à Rome</h1>
-  <p>Vous partez de Lugdunum, capitale des Gaules, pour rejoindre Rome par la voie romaine. À chaque relais, une partie de la fiche à maîtriser, puis une récompense. Aux portes de Rome, trois dernières épreuves vous attendent.</p>
-  <div class="mapw"><svg id="map" viewBox="0 0 1000 380" role="img" aria-label="Carte du voyage de Lugdunum à Rome"></svg></div>
-  <p class="maphint">Cliquez sur une étape de la carte pour l'ouvrir. Une étape s'ouvre quand la précédente est terminée.</p>
-  <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avancée du voyage"></div>
- </div>
-</header>
+<aside class="side">
+ <h1>De Lugdunum à Rome</h1>
+ <p>Rejoignez Rome par la voie romaine. À chaque relais, une partie de la fiche à maîtriser, puis une récompense. Cliquez sur une étape de la carte pour l'ouvrir.</p>
+ <div class="mapw"><svg id="map" viewBox="0 0 1000 380" role="img" aria-label="Carte du voyage de Lugdunum à Rome"></svg></div>
+ <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avancée du voyage"></div>
+ <div class="tools"><label for="tc">Code enseignant</label><input id="tc" autocomplete="off"><button id="tcb">Valider</button><button id="rst">Recommencer le voyage</button><span id="fm"></span></div>
+ <p class="credits">Progression enregistrée dans ce navigateur. Images : Wikimedia Commons, crédits sous chaque image.</p>
+</aside>
 
 <style>
-.stage{position:relative;padding:0 max(5vw,16px) 40px}
-.scene{position:absolute;inset:0 0 auto 0;height:330px;overflow:hidden}
+main{position:relative;overflow:hidden}
+.stage{position:relative;min-height:100%;display:flex;flex-direction:column}
+@media (min-width:900px){main{height:100vh;height:100dvh}.stage{height:100%}}
+.scene{position:absolute;inset:0 0 auto 0;height:44%;min-height:220px;overflow:hidden}
 .scene svg{width:100%;height:100%;display:block}
-.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;background:linear-gradient(transparent,var(--bg))}
-.inner{position:relative;z-index:1;max-width:820px;margin:0 auto;padding-top:180px}
-.head{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(4px);border-radius:16px;padding:18px 22px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-.kick{color:var(--hi);font-weight:700;margin:0 0 4px}
-.head h2{font-size:clamp(26px,3.6vw,36px)}
-.head .part{margin:6px 0 0;color:var(--mut)}
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,var(--bg))}
+.inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;min-height:0;width:100%;max-width:980px;margin:0 auto;padding:clamp(70px,13vh,130px) clamp(14px,2.4vw,32px) clamp(12px,2.4vh,24px);gap:clamp(6px,1.2vh,12px)}
+.head{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(4px);border-radius:14px;padding:.6rem 1.1rem;box-shadow:0 6px 20px rgba(0,0,0,.12);flex:none}
+.kick{color:var(--hi);font-weight:700;margin:0;font-size:.9rem}
+.head h2{font-size:clamp(1.3rem,3.4vh,2rem)}
+.head .part{margin:2px 0 0;color:var(--mut);font-size:.88rem}
+.steps{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.steps button{font-size:.92rem}
 .steps button.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);font-weight:700}
-.note{color:var(--mut);font-size:15px;margin:0 0 14px}
-.box{background:var(--card);border-radius:14px;padding:clamp(16px,3vw,26px)}
-.box ul{margin:0;padding-left:1.2em}.box li{margin:.5em 0}
-.box b{color:var(--hi);transition:filter .2s}
+.steps .rwt{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--bg))}
+.steps .rwt.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.note{color:var(--mut);font-size:.88rem;margin:0 0 .5rem}
+.work{flex:1;min-height:0;background:var(--card);border-radius:14px;padding:clamp(10px,2vh,20px) clamp(14px,1.8vw,24px);display:flex;flex-direction:column;overflow:auto}
+.work b{color:var(--hi);transition:filter .2s}
 .hide b{filter:blur(6px);cursor:pointer;background:var(--line);border-radius:4px}
 .hide b.seen{filter:none;background:none}
-figure{margin:0 0 18px}
-figure img{width:100%;max-height:380px;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
-figure.tall img{object-fit:contain;background:var(--card)}
-figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:.7rem;align-items:center}
+.lire{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(12px,1.6vw,22px);flex:1;min-height:0}
+.lire figure{margin:0;display:flex;flex-direction:column;min-height:0}
+.lire figure img{width:100%;flex:1;min-height:0;max-height:100%;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.lire figure.tall img{object-fit:contain;background:var(--bg)}
+figcaption{font-size:.75rem;color:var(--mut);margin-top:4px;line-height:1.3}
 figcaption a{color:inherit}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
-.gap{line-height:2.4}
-.gap select{font-size:16px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:2px 6px;margin:0 2px}
+.lire ul{margin:0;padding-left:1.1em;font-size:.98rem}.lire li{margin:0 0 .45em}
+@media (max-width:899px){.lire{grid-template-columns:1fr}.lire figure img{max-height:240px}}
+.gap{line-height:2.5;font-size:1.02rem}
+.gap select{font-size:16px;min-height:2.1rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 4px;margin:0 2px}
 .good{border-color:var(--ok)!important;box-shadow:0 0 0 2px var(--ok)!important}
 .bad{border-color:var(--ko)!important;box-shadow:0 0 0 2px var(--ko)!important}
-.q{margin:0 0 22px}.q p{font-weight:600;margin:0 0 8px}
-.opts{display:grid;gap:6px}
-.opts button{text-align:left;background:var(--bg)}
-.msg{font-weight:700;margin:14px 0 0}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
-.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.qn{font-size:.85rem;color:var(--mut);font-weight:700;margin:0}
+.qq{font-size:1.15rem;font-weight:700;margin:.3rem 0 .8rem}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opts button{text-align:left;background:var(--bg);min-height:3rem}
+.dots{display:flex;gap:6px;margin-top:.6rem}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.g{background:var(--ok)}.dots i.b{background:var(--ko)}.dots i.c{outline:2px solid var(--gold)}
+.msg{font-weight:700;margin:.5rem 0 0}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.list.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.list.two{grid-template-columns:1fr}}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:2.4rem}
 .list li.cl{grid-template-columns:auto minmax(0,1fr)}
-.list select{font-size:16px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:2px 6px}
-.mv{display:flex;gap:4px}.mv button{padding:4px 12px}
+.list select{font-size:15px;min-height:2rem;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 4px;max-width:14rem}
+.list.tight{gap:3px}.list.tight li{min-height:1.85rem;padding:1px 8px}.list.tight button,.list.tight select{min-height:1.65rem}.list.tight .mv button{padding:0 .6rem}
+.mv{display:flex;gap:4px}.mv button{padding:0 .7rem;min-height:2rem}
 .yr{font-weight:700;color:var(--mut);white-space:nowrap}
-.lock{opacity:.9}
-.reward{margin-top:26px;border:2px dashed var(--gold);border-radius:16px;padding:18px 20px;background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
-.reward h3{font-size:22px;margin-bottom:8px}
-.joke{font-size:19px;font-weight:600}
-.chute{font-size:19px;margin-top:10px}
-.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.mem button{min-height:64px;font-weight:700;background:var(--red);color:#fff;border:0}
+.joke{font-size:1.25rem;font-weight:600;margin:.3rem 0 .8rem}
+.chute{font-size:1.15rem;margin-top:.6rem}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mem button{min-height:clamp(42px,7vh,64px);font-weight:700;background:var(--red);color:#fff;border:0}
 .mem button.up{background:var(--bg);color:var(--ink);border:2px solid var(--gold)}
 .mem button.ok{background:var(--gold);color:#3a2600}
-.num{width:110px;font-size:16px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 8px}
-.txt{width:100%;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;text-transform:uppercase}
-.code{font-family:ui-monospace,monospace;font-size:15px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.7}
-.secret{font-family:Cinzel,Georgia,serif;font-size:clamp(18px,3vw,24px);letter-spacing:2px;color:var(--hi);overflow-wrap:anywhere}
-.sub{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.num{width:6rem;font-size:16px;min-height:2rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px}
+.txt{width:100%;font-size:16px;min-height:2.5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 10px;text-transform:uppercase}
+.code{font-family:ui-monospace,monospace;font-size:.85rem;overflow-x:auto;white-space:nowrap;background:var(--bg);border-radius:8px;padding:6px 10px;line-height:1.7}
+.secret{font-family:Cinzel,Georgia,serif;font-size:1.35rem;letter-spacing:2px;color:var(--hi);overflow-wrap:anywhere;margin:.4rem 0}
+.rwh{font-family:Cinzel,Georgia,serif;font-size:1.25rem;margin:0 0 .3rem}
+.sub{display:flex;gap:6px;flex-wrap:wrap;flex:none}
 .sub button.on{background:var(--red);color:#fff;border-color:var(--red)}
-.dipl{text-align:center;border:6px double var(--gold);border-radius:12px;padding:28px 18px;background:var(--bg)}
-.dipl .big{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,6vw,48px);color:var(--hi);margin:8px 0}
-.score{font-family:Cinzel,Georgia,serif;font-size:clamp(40px,8vw,64px);color:var(--hi);margin:0}
-footer{color:var(--mut);font-size:14px}
-footer input{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 10px;width:150px}
+.dipl{text-align:center;border:5px double var(--gold);border-radius:12px;padding:clamp(10px,2vh,22px) 14px;background:var(--bg)}
+.dipl .big{font-family:Cinzel,Georgia,serif;font-size:clamp(1.6rem,4.5vh,2.6rem);color:var(--hi);margin:.2rem 0}
+.score{font-family:Cinzel,Georgia,serif;font-size:clamp(2.4rem,7vh,4rem);color:var(--hi);margin:0}
+.flash{margin:0;font-weight:700;color:var(--ko);background:var(--bg);border-radius:10px;padding:.4rem .8rem;flex:none}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;flex:1;min-height:0}
+@media (max-width:899px){.cols{grid-template-columns:1fr}}
 </style>
 <main id="view"></main>
-<footer class="band"><div class="wrap">
- <p>Parcours construit à partir de la fiche « Résumé de cours : Rome ». Votre progression reste enregistrée dans ce navigateur. Images : Wikimedia Commons (crédits sous chaque image).</p>
- <div class="row"><label for="tc">Code enseignant</label><input id="tc" autocomplete="off"><button id="tcb">Valider</button><button id="rst">Recommencer le voyage</button><span id="fm"></span></div>
-</div></footer>
 
 <script>
 {
@@ -245,25 +259,26 @@ roma:()=>{seed=43;return sky('#ff9f7a','#ffd9a8')+sun(200,100,60,'#ffcf6b')+hill
 const scene=k=>`<div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">${SCN[k]()}</svg></div>`;
 
 /* ---------- carte et jauge ---------- */
+let qi=0;
 function pos(){let k=0;while(k<7&&done(S[k].id))k++;return k<7?k:(finished()?9:8)}
 function drawMap(){
  const p=pos();let h=`<rect width="1000" height="380" style="fill:var(--land)"/>
  <path d="M0,380 L0,290 C150,280 300,320 420,300 C500,288 530,215 590,210 C650,205 660,250 700,275 C760,310 850,340 1000,340 L1000,380Z" style="fill:var(--sea)"/>`;
  seed=7;for(let i=0;i<10;i++){const x=290+i*20+rnd()*10,y=150-(i%3)*22,w=26+rnd()*12;h+=`<path d="M${x-w},${y} L${x},${y-36-rnd()*10} L${x+w},${y}Z" style="fill:var(--mtn)" opacity=".75"/>`}
- h+=`<g style="fill:var(--mut)" font-size="20" opacity=".55" letter-spacing="6"><text x="70" y="240">GALLIA</text><text x="420" y="205">ALPES</text><text x="660" y="110">ITALIA</text><text x="160" y="355" style="fill:#fff">MARE NOSTRUM</text></g>`;
+ h+=`<g style="fill:var(--mut)" font-size="24" opacity=".5" letter-spacing="6"><text x="40" y="250">GALLIA</text><text x="400" y="215">ALPES</text><text x="650" y="120">ITALIA</text><text x="120" y="360" style="fill:#fff">MARE NOSTRUM</text></g>`;
  const road=PT.map(q=>q.join(',')).join(' ');
- h+=`<polyline points="${road}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${road}" fill="none" stroke="#9e2a2b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`;
- if(p>0)h+=`<polyline points="${PT.slice(0,p+1).map(q=>q.join(',')).join(' ')}" fill="none" stroke="#e2a72e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
- const lab=(x,y,a,b,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="18" style="fill:var(--ink)" paint-order="stroke" stroke-width="5" stroke-linejoin="round" class="halo">${a}</text>`+(b?`<text x="${x}" y="${y+16}" text-anchor="${anchor}" font-size="13" font-family="Source Sans 3,sans-serif" font-weight="600" style="fill:var(--mut)" paint-order="stroke" stroke-width="4" class="halo">${b}</text>`:'');
- h+=`<g class="nd" data-go="start" tabindex="0" role="button" aria-label="Départ : Lugdunum"><rect x="66" y="66" width="28" height="28" rx="4" fill="#9e2a2b" stroke="#fff" stroke-width="3"/>${lab(80,118,'Lugdunum','Lyon · départ')}</g>`;
+ h+=`<polyline points="${road}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${road}" fill="none" stroke="#9e2a2b" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+ if(p>0)h+=`<polyline points="${PT.slice(0,p+1).map(q=>q.join(',')).join(' ')}" fill="none" stroke="#e2a72e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const lab=(x,y,a,b)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="24" style="fill:var(--ink)" paint-order="stroke" stroke-width="6" stroke-linejoin="round" class="halo">${a}</text>`+(b?`<text x="${x}" y="${y+20}" text-anchor="middle" font-size="17" font-family="Source Sans 3,sans-serif" font-weight="600" style="fill:var(--mut)" paint-order="stroke" stroke-width="5" class="halo">${b}</text>`:'');
+ h+=`<g class="nd" data-go="start" tabindex="0" role="button" aria-label="Départ : Lugdunum"><rect x="64" y="64" width="32" height="32" rx="4" fill="#9e2a2b" stroke="#fff" stroke-width="3"/>${lab(80,124,'Lugdunum','Lyon · départ')}</g>`;
  S.forEach((s,i)=>{const [x,y]=PT[i+1],o=open(i),d=done(s.id),fill=d?'#e2a72e':o?'#fff':'#c4bcae';
-  const up=i===3;h+=`<g class="nd${o?'':' lock'}" data-go="${i}" tabindex="0" role="button" aria-label="Étape ${i+1}, ${ST[i][0]}${d?', terminée':o?'':', fermée'}"><circle class="c" cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="#9e2a2b" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" fill="#5a1517">${i+1}</text>${up?lab(x,y-44,ST[i][0],ST[i][1]):lab(x,y+38,ST[i][0],ST[i][1])}</g>`});
+  const up=i===3;h+=`<g class="nd${o?'':' lock'}" data-go="${i}" tabindex="0" role="button" aria-label="Étape ${i+1}, ${ST[i][0]}${d?', terminée':o?'':', fermée'}"><circle class="c" cx="${x}" cy="${y}" r="19" fill="${fill}" stroke="#9e2a2b" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="19" fill="#5a1517">${i+1}</text>${up?lab(x,y-50,ST[i][0],ST[i][1]):lab(x,y+44,ST[i][0],ST[i][1])}</g>`});
  const [gx,gy]=PT[8],go=gates();
- h+=`<g class="nd${go?'':' lock'}" data-go="portes" tabindex="0" role="button" aria-label="Les portes de Rome"><rect x="${gx-20}" y="${gy-22}" width="40" height="34" fill="${P.plan&&P.frise?'#e2a72e':go?'#fff':'#c4bcae'}" stroke="#9e2a2b" stroke-width="3"/><path d="M${gx-8},${gy+12} V${gy-2} A8,8 0 0 1 ${gx+8},${gy-2} V${gy+12}Z" fill="#9e2a2b"/>${lab(gx-6,gy+34,'Portes','épreuves finales')}</g>`;
+ h+=`<g class="nd${go?'':' lock'}" data-go="portes" tabindex="0" role="button" aria-label="Les portes de Rome"><rect x="${gx-22}" y="${gy-24}" width="44" height="38" fill="${P.plan&&P.frise?'#e2a72e':go?'#fff':'#c4bcae'}" stroke="#9e2a2b" stroke-width="3"/><path d="M${gx-9},${gy+14} V${gy-2} A9,9 0 0 1 ${gx+9},${gy-2} V${gy+14}Z" fill="#9e2a2b"/>${lab(gx-10,gy+40,'Portes','épreuves')}</g>`;
  const [rx,ry]=PT[9];
- h+=`<g class="nd${finished()||P.free?'':' lock'}" data-go="roma" tabindex="0" role="button" aria-label="Arrivée : Roma"><circle class="c" cx="${rx}" cy="${ry}" r="22" fill="${finished()?'#e2a72e':'#fff'}" stroke="#9e2a2b" stroke-width="4"/><path d="M${rx},${ry-12} l3.5,8 8.5,.6 -6.5,5.5 2,8.4 -7.5,-4.6 -7.5,4.6 2,-8.4 -6.5,-5.5 8.5,-.6Z" fill="#9e2a2b"/>${lab(rx-4,ry-34,'Roma','arrivée')}</g>`;
+ h+=`<g class="nd${finished()||P.free?'':' lock'}" data-go="roma" tabindex="0" role="button" aria-label="Arrivée : Roma"><circle class="c" cx="${rx}" cy="${ry}" r="24" fill="${finished()?'#e2a72e':'#fff'}" stroke="#9e2a2b" stroke-width="4"/><path d="M${rx},${ry-13} l3.8,8.7 9.2,.7 -7,6 2.2,9 -8.2,-5 -8.2,5 2.2,-9 -7,-6 9.2,-.7Z" fill="#9e2a2b"/>${lab(rx-8,ry-36,'Roma','')}</g>`;
  const [tx,ty]=PT[p];
- h+=`<g class="trav" pointer-events="none"><g transform="translate(${tx+(p===8?22:14)},${ty-18})"><path d="M0,0 V-40" stroke="#1f1a24" stroke-width="3"/><path d="M0,-40 L30,-32 L0,-24Z" fill="#e2a72e" stroke="#1f1a24" stroke-width="1.5"/><text x="4" y="-46" font-size="15" style="fill:var(--ink)" paint-order="stroke" stroke-width="4" class="halo">Vous</text></g></g>`;
+ h+=`<g class="trav" pointer-events="none"><g transform="translate(${tx+(p===8?24:16)},${ty-20})"><path d="M0,0 V-44" stroke="#1f1a24" stroke-width="3"/><path d="M0,-44 L32,-35 L0,-26Z" fill="#e2a72e" stroke="#1f1a24" stroke-width="1.5"/><text x="4" y="-50" font-size="19" style="fill:var(--ink)" paint-order="stroke" stroke-width="5" class="halo">Vous</text></g></g>`;
  $('#map').innerHTML=h;
  document.querySelectorAll('#map .halo').forEach(t=>t.style.stroke='var(--land)');
 }
@@ -271,7 +286,7 @@ function gauge(){
  const per=S.map(s=>[1,2,3,4].filter(k=>pass(s.id,k)).length);
  const tot=per.reduce((a,b)=>a+b,0)+(P.plan?1:0)+(P.frise?1:0)+((P.best||0)>=8?1:0),max=31,pc=Math.round(tot/max*100),km=Math.round(1100*tot/max);
  const g=$('#gauge');g.setAttribute('aria-valuenow',pc);
- g.innerHTML=`<div class="lab"><span>Distance parcourue : environ ${km} km sur 1 100 · ${tot} / ${max} épreuves</span><span class="pct">${pc} %</span></div><div class="bar"><i style="width:${lastPc}%"></i></div>`;
+ g.innerHTML=`<div class="lab"><span>Environ ${km} km parcourus sur 1 100 · ${tot} / ${max} épreuves</span><span class="pct">${pc} %</span></div><div class="bar"><i style="width:${lastPc}%"></i></div>`;
  const bi=g.querySelector('.bar i');requestAnimationFrame(()=>{bi.style.width=pc+'%'});lastPc=pc;
 }
 function refresh(){drawMap();gauge()}
@@ -279,100 +294,106 @@ function refresh(){drawMap();gauge()}
 /* ---------- vues ---------- */
 function goTo(k){if(k==='portes'&&!gates())return flash('Les portes de Rome s\'ouvriront quand vous aurez terminé les 7 étapes.');
  if(k==='roma'&&!(finished()||P.free))return flash('Pour entrer dans Rome, réussissez les trois épreuves des portes : plan, frise et défi (8 / 10 ou plus).');
- if(typeof k==='number'&&!open(k))return flash(`L\'étape ${k+1} est encore fermée : terminez d\'abord l\'étape ${k}.`);
- at=k;step=0;qs=null;render();V.scrollIntoView({behavior:'smooth',block:'start'})}
-function flash(t){const m=$('#flash');if(m){m.textContent=t;m.hidden=false}else{at='start';render();$('#flash').textContent=t;$('#flash').hidden=false}}
+ if(typeof k==='number'&&!open(k))return flash(`L'étape ${k+1} est encore fermée : terminez d'abord l'étape ${k}.`);
+ at=k;step=0;qs=null;qi=0;render()}
+function flash(t){const m=$('#flash');if(m){m.textContent=t;m.hidden=false}}
 function render(){
  if(at==='start')V.innerHTML=startV();else if(at==='portes')V.innerHTML=portesV();else if(at==='roma')V.innerHTML=romaV();else V.innerHTML=stationV(at);
  refresh();
 }
-const shell=(k,head,body)=>`<section class="stage">${scene(k)}<div class="inner"><div class="head">${head}</div><p class="msg ko" id="flash" hidden></p>${body}</div></section>`;
+const shell=(k,head,body)=>`<section class="stage">${scene(k)}<div class="inner"><div class="head">${head}</div><p class="flash" id="flash" hidden></p>${body}</div></section>`;
 
 function startV(){
  const p=pos();
  return shell('start',`<p class="kick">Départ · Lugdunum (Lyon)</p><h2>Préparez votre voyage</h2><p class="part">Environ 1 100 km de voie romaine vous séparent de Rome.</p>`,
- `<div class="box" style="margin-top:18px"><p style="margin-top:0">Votre route compte <strong>7 étapes</strong>, une pour chaque sous-partie de la fiche. À chaque étape :</p>
- <ul><li><b>Lire</b> la partie de la fiche ;</li><li><b>1 · Mémoriser</b> : un texte à trous ;</li><li><b>2 · Comprendre</b> : expliquer le pourquoi et le comment ;</li><li><b>3 · Appliquer</b> : résoudre une situation nouvelle ;</li><li><b>4 · Analyser</b> : trier et relier les éléments.</li></ul>
- <p>Étape réussie = une <strong>récompense</strong> : une blague ou un mini-jeu. Aux portes de Rome, il vous restera trois épreuves : reconstituer le plan, classer la frise et réussir le défi final.</p>
- <p class="note" style="margin:0">Durée : environ 1 h 30 à 2 h en tout. Mieux vaut voyager en plusieurs fois : vous retiendrez davantage en revenant à quelques jours d'intervalle.</p></div>
- <div class="row"><button class="pri" data-go="${p>=8?(p===9?'roma':'portes'):p}">${p===0&&!st(S[0].id).g?'Prendre la route →':'Reprendre la route →'}</button></div>`);
+ `<div class="work"><p style="margin-top:0">Votre route compte <strong>7 étapes</strong>, une pour chaque sous-partie de la fiche. À chaque étape :</p>
+ <ul style="margin:0 0 .6rem"><li><b>Lire</b> la partie de la fiche ;</li><li><b>1 · Mémoriser</b> : un texte à trous ;</li><li><b>2 · Comprendre</b> : expliquer le pourquoi et le comment ;</li><li><b>3 · Appliquer</b> : résoudre une situation nouvelle ;</li><li><b>4 · Analyser</b> : trier et relier les éléments.</li></ul>
+ <p style="margin:0 0 .5rem">Étape réussie = une <strong>récompense</strong> : une blague ou un mini-jeu. Aux portes de Rome, trois dernières épreuves : le plan, la frise et le défi final.</p>
+ <p class="note">Durée : environ 1 h 30 à 2 h en tout. Mieux vaut voyager en plusieurs fois : vous retiendrez davantage en revenant à quelques jours d'intervalle.</p>
+ <div class="row"><button class="pri" data-go="${p>=8?(p===9?'roma':'portes'):p}">${p===0&&!st(S[0].id).g?'Prendre la route →':'Reprendre la route →'}</button></div></div>`);
 }
 
+function stepBar(s){
+ return `<div class="steps">${STEPS.map((t,k)=>`<button data-step="${k}" class="${k===step?'on':''}">${k?k+' · ':''}${t[0]}${pass(s.id,k)?' ✓':''}</button>`).join('')}<button data-step="5" class="rwt ${step===5?'on':''}" ${done(s.id)?'':'disabled title="Réussissez les 4 épreuves pour l\'ouvrir"'}>★ Récompense</button></div>`;
+}
 function stationV(i){
  const s=S[i],im=IMG[s.id];
- const head=`<p class="kick">Étape ${i+1} sur 7 · ${ST[i][0]} (${ST[i][1]})</p><h2>${s.id}. ${s.t}</h2><p class="part">Partie ${s.part}. ${PARTS[s.part]}</p>`;
- let b=`<div class="steps">${STEPS.map((t,k)=>`<button data-step="${k}" class="${k===step?'on':''}">${k?k+' · ':''}${t[0]}${pass(s.id,k)?' ✓':''}</button>`).join('')}</div>
- ${step?`<p class="note"><strong>${STEPS[step][1].split(':')[0]}</strong> :${STEPS[step][1].split(':').slice(1).join(':')}</p>`:''}`;
+ const head=`<p class="kick">Étape ${i+1} sur 7 · ${ST[i][0]} (${ST[i][1]}) · Partie ${s.part}. ${PARTS[s.part]}</p><h2>${s.id}. ${s.t}</h2>`;
+ let b=stepBar(s)+'<div class="work">';
+ if(step>0&&step<5)b+=`<p class="note"><strong>${STEPS[step][1].split(':')[0]}</strong> :${STEPS[step][1].split(':').slice(1).join(':')}</p>`;
  const nxt=step<4?`<button class="pri" data-step="${step+1}">Étape suivante : ${STEPS[step+1][0]} →</button>`:'';
  if(step===0){
-  b+=`<figure class="${im[3]?'tall':''}"><img src="img/${s.id}.jpg" alt="${im[0]}" loading="lazy"><figcaption>${im[0]} <a href="${im[2]}" target="_blank" rel="noopener">${im[1]}, via Wikimedia Commons</a></figcaption></figure>
-  <div class="box" id="read"><ul>${s.pts.map(p=>`<li>${rich(p)}</li>`).join('')}</ul></div>
-  <div class="row"><button id="mask">Masquer les mots-clés</button><button class="pri" data-step="1">J'ai lu, je mémorise →</button></div>
-  <p class="note" style="margin-top:12px">Astuce : masquez les mots-clés, essayez de les retrouver de mémoire, puis cliquez sur chacun pour le révéler.</p>`;
+  b+=`<div class="lire"><figure class="${im[3]?'tall':''}"><img src="img/${s.id}.jpg" alt="${im[0]}"><figcaption>${im[0]} <a href="${im[2]}" target="_blank" rel="noopener">${im[1]}, Wikimedia Commons</a></figcaption></figure>
+  <div id="read"><ul>${s.pts.map(p=>`<li>${rich(p)}</li>`).join('')}</ul></div></div>
+  <div class="row"><button id="mask">Masquer les mots-clés</button><button class="pri" data-step="1">J'ai lu, je mémorise →</button><span class="note" style="margin:0">Astuce : masquez les mots-clés, retrouvez-les de mémoire, puis cliquez dessus pour les révéler.</span></div>`;
  }else if(step===1){
   const ans=[...s.gap.matchAll(/\{(.+?)\}/g)].map(m=>m[1]),opts=shuf([...new Set(ans)]);let k=0;
-  b+=`<div class="box gap" id="gap" data-ans='${JSON.stringify(ans).replace(/'/g,'&#39;')}'>${s.gap.replace(/\{(.+?)\}/g,()=>`<select data-a="${k++}" aria-label="Mot manquant"><option value="">……</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`)}</div>
-  <div class="row"><button class="pri" id="chk">Vérifier</button><button data-step="0">Relire la fiche</button></div><p class="msg" id="gm"></p>`;
+  b+=`<div class="gap" id="gap" data-ans='${JSON.stringify(ans).replace(/'/g,'&#39;')}'>${s.gap.replace(/\{(.+?)\}/g,()=>`<select data-a="${k++}" aria-label="Mot manquant"><option value="">……</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`)}</div>
+  <p class="msg" id="gm"></p><div class="row"><button class="pri" id="chk">Vérifier</button><button data-step="0">Relire la fiche</button></div>`;
  }else if(step===2||step===3){
-  const L=step===2?s.q:s.app;
-  b+=`<div class="box" id="quiz">${L.map((q,n)=>`<div class="q"><p>${q[0]}</p><div class="opts">${shuf(q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}</div>
-  <p class="msg" id="qm"></p><div class="row"><button id="redo">Recommencer</button>${nxt}</div>`;
- }else{
+  b+=quizV(step===2?s.q:s.app,step===2?2:2,nxt);
+ }else if(step===4){
   const A=s.ana;
-  b+=`<div class="box"><p style="margin:0 0 12px;font-weight:600">${A.i}</p><ul class="list" id="ana">${shuf(A.it.map((x,k)=>[x,k])).map(([x,k])=>`<li class="cl" data-k="${k}"><select aria-label="Catégorie"><option value="">Classer…</option>${A.c.map((c,ci)=>`<option value="${ci}">${c}</option>`).join('')}</select><span>${x[0]}</span></li>`).join('')}</ul></div>
-  <div class="row"><button class="pri" id="achk">Vérifier</button><button data-step="0">Relire la fiche</button></div><p class="msg" id="am"></p>`;
- }
- b+=`<div id="rw">${rewardV(i)}</div>`;
- return shell(i,head,b);
+  b+=`<p style="margin:0 0 .6rem;font-weight:700">${A.i}</p><ul class="list two" id="ana">${shuf(A.it.map((x,k)=>[x,k])).map(([x,k])=>`<li class="cl" data-k="${k}"><select aria-label="Catégorie"><option value="">Classer…</option>${A.c.map((c,ci)=>`<option value="${ci}">${c}</option>`).join('')}</select><span>${x[0]}</span></li>`).join('')}</ul>
+  <p class="msg" id="am"></p><div class="row"><button class="pri" id="achk">Vérifier</button><button data-step="0">Relire la fiche</button></div>`;
+ }else b+=rewardV(i);
+ return shell(i,head,b+'</div>');
+}
+let QL=null;
+function quizV(L,need,nxt){
+ if(!qs||QL!==L){QL=L;qs=[];qi=0}
+ if(qi>=L.length){const n=qs.filter(Boolean).length,ok=n>=need;
+  return `<p class="score">${n} / ${L.length}</p><p class="msg ${ok?'ok':'ko'}">${ok?(done(S[at].id)?'Étape terminée : ouvrez votre récompense !':'Bravo, épreuve validée !'):'Relisez la fiche et recommencez.'}</p>
+  <div class="row"><button id="redo">Recommencer</button>${ok&&done(S[at].id)?'<button class="pri" data-step="5">★ Ouvrir la récompense</button>':nxt}</div>`}
+ const q=L[qi];
+ return `<p class="qn">Question ${qi+1} / ${L.length}</p><p class="qq">${q[0]}</p><div class="opts" id="quiz">${shuf(q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div>
+ <div class="dots">${L.map((_,k)=>`<i class="${k<qs.length?(qs[k]?'g':'b'):k===qi?'c':''}"></i>`).join('')}</div><p class="msg" id="qm"></p><div class="row" id="qnext"></div>`;
 }
 
 function rewardV(i){
- const s=S[i];
- if(!done(s.id)){const left=[1,2,3,4].filter(k=>!pass(s.id,k)).map(k=>STEPS[k][0].toLowerCase());
-  return `<div class="reward"><h3>Récompense de l'étape</h3><p style="margin:0">Elle vous attend quand vous aurez réussi les quatre épreuves. Encore à réussir : ${left.join(', ')}.</p></div>`}
  const r=REW[i],next=i<6?`<button class="pri" data-go="${i+1}">Reprendre la route vers ${ST[i+1][0]} →</button>`:`<button class="pri" data-go="portes">Rejoindre les portes de Rome →</button>`;
  let c='';
- if(r.k==='joke')c=`<h3>Une blague pour la route</h3><p class="joke">${r.q}</p><button id="chute">Voir la chute</button><p class="chute" id="ch" hidden>${r.a}</p>`;
- if(r.k==='roman')c=`<h3>Mini-jeu : les chiffres romains</h3><p style="margin-top:0">Les Romains écrivaient leurs dates ainsi. Traduisez ces dates de la fiche en chiffres arabes. Rappel : I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 ; un petit chiffre placé avant un grand se retranche (IV = 4, XL = 40, CD = 400).</p>
-  <ul class="list">${[['DIX',509,'av. J.-C. : naissance de la République'],['XLIV',44,'av. J.-C. : mort de César'],['CCXII',212,'édit de Caracalla'],['CCCXIII',313,'Constantin autorise le christianisme'],['CDLXXVI',476,'chute de l\'Empire d\'Occident']].map(([r,n,l])=>`<li class="cl"><input class="num" type="number" inputmode="numeric" data-n="${n}" aria-label="Valeur de ${r}"><span><strong class="secret" style="font-size:20px">${r}</strong> · ${l}</span></li>`).join('')}</ul>
-  <div class="row"><button class="pri" id="rchk">Vérifier</button></div><p class="msg" id="rm"></p>`;
+ if(r.k==='joke')c=`<p class="rwh">Une blague pour la route</p><p class="joke">${r.q}</p><div><button id="chute">Voir la chute</button></div><p class="chute" id="ch" hidden>${r.a}</p>`;
+ if(r.k==='roman')c=`<p class="rwh">Mini-jeu : les chiffres romains</p><p class="note">Traduisez ces dates de la fiche en chiffres arabes. I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 ; un petit chiffre placé avant un grand se retranche (IV = 4, XL = 40, CD = 400).</p>
+  <ul class="list">${[['DIX',509,'av. J.-C. : naissance de la République'],['XLIV',44,'av. J.-C. : mort de César'],['CCXII',212,'édit de Caracalla'],['CCCXIII',313,'Constantin autorise le christianisme'],['CDLXXVI',476,'chute de l\'Empire d\'Occident']].map(([r,n,l])=>`<li class="cl"><input class="num" type="number" inputmode="numeric" data-n="${n}" aria-label="Valeur de ${r}"><span><strong class="secret" style="font-size:1.1rem">${r}</strong> · ${l}</span></li>`).join('')}</ul>
+  <p class="msg" id="rm"></p><div class="row" style="margin-top:0"><button class="pri" id="rchk">Vérifier</button></div>`;
  if(r.k==='memory'){mem=mem||{cards:shuf([['aqua','eau'],['via','route'],['miles','soldat'],['rex','roi'],['civis','citoyen'],['urbs','ville']].flatMap((p,k)=>[{t:p[0],k},{t:p[1],k}])),up:[],ok:[],tries:0};
-  c=`<h3>Mini-jeu : le memory latin</h3><p style="margin-top:0">Retrouvez les paires : un mot latin et sa traduction. Ces mots latins ont donné beaucoup de mots français (aquarium, civique, urbain, militaire…).</p><div class="mem" id="mem">${mem.cards.map((x,n)=>`<button data-m="${n}" class="${mem.ok.includes(x.k)?'ok':mem.up.includes(n)?'up':''}">${mem.ok.includes(x.k)||mem.up.includes(n)?x.t:'SPQR'}</button>`).join('')}</div><p class="msg ${mem.ok.length===6?'ok':''}" id="mm">${mem.ok.length===6?`Bravo, toutes les paires trouvées en ${mem.tries} essais !`:`Essais : ${mem.tries}`}</p>`}
+  c=`<p class="rwh">Mini-jeu : le memory latin</p><p class="note">Retrouvez les paires : un mot latin et sa traduction. Ces mots ont donné beaucoup de mots français (aquarium, civique, urbain, militaire…).</p><div class="mem" id="mem">${mem.cards.map((x,n)=>`<button data-m="${n}" class="${mem.ok.includes(x.k)?'ok':mem.up.includes(n)?'up':''}">${mem.ok.includes(x.k)||mem.up.includes(n)?x.t:'SPQR'}</button>`).join('')}</div><p class="msg ${mem.ok.length===6?'ok':''}" id="mm">${mem.ok.length===6?`Bravo, toutes les paires trouvées en ${mem.tries} essais !`:`Essais : ${mem.tries}`}</p>`}
  if(r.k==='cesar'){const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  c=`<h3>Mini-jeu : le code de César</h3><p style="margin-top:0">Jules César chiffrait ses messages secrets en décalant chaque lettre de 3 rangs dans l'alphabet : A devient D, B devient E… Déchiffrez ce message envoyé par l'empereur :</p>
+  c=`<p class="rwh">Mini-jeu : le code de César</p><p class="note">Jules César chiffrait ses messages en décalant chaque lettre de 3 rangs : A devient D, B devient E… Déchiffrez ce message de l'empereur :</p>
   <p class="secret">WRXV OHV FKHPLQV PHQHQW D URPH</p>
-  <div class="code">Message chiffré : ${[...AB].map(x=>AB[(AB.indexOf(x)+3)%26]).join(' ')}<br>Message clair :&nbsp;&nbsp;&nbsp;${[...AB].join(' ')}</div>
-  <div class="row"><input class="txt" id="cz" aria-label="Votre message déchiffré" placeholder="Votre réponse"><button class="pri" id="czb">Vérifier</button></div><p class="msg" id="czm"></p>`}
- return `<div class="reward">${c}<div class="row">${next}</div></div>`;
+  <div class="code">Chiffré : ${[...AB].map(x=>AB[(AB.indexOf(x)+3)%26]).join(' ')}<br>Clair :&nbsp;&nbsp;&nbsp;${[...AB].join(' ')}</div>
+  <div class="row" style="margin-top:0;flex-wrap:nowrap"><input class="txt" id="cz" aria-label="Votre message déchiffré" placeholder="Votre réponse"><button class="pri" id="czb">Vérifier</button></div><p class="msg" id="czm"></p>`}
+ return `<div id="rw">${c}</div><div class="row">${next}</div>`;
 }
 
 function portesV(){
- const head=`<p class="kick">Les portes de Rome</p><h2>Trois épreuves avant d'entrer</h2><p class="part">Les gardes ne laissent entrer que les voyageurs qui maîtrisent toute la fiche.</p>`;
- let b=`<div class="sub">${[['plan','Le plan',P.plan],['frise','La frise',P.frise],['defi','Le défi final',(P.best||0)>=8]].map(([k,t,d])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}${d?' ✓':''}</button>`).join('')}</div><div id="subv">`;
+ const head=`<p class="kick">Les portes de Rome · trois épreuves avant d'entrer</p><h2>Les gardes vous attendent</h2>`;
+ let b=`<div class="sub">${[['plan','Le plan',P.plan],['frise','La frise',P.frise],['defi','Le défi final',(P.best||0)>=8]].map(([k,t,d])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}${d?' ✓':''}</button>`).join('')}${finished()?'<button class="pri" data-go="roma">Entrer dans Rome →</button>':''}</div><div class="work">`;
  if(sub==='plan'){planO=planO||shuf(S.map(s=>s.id));
-  b+=`<p class="note">La fiche a deux parties : <strong>A. ${PARTS.A}</strong> et <strong>B. ${PARTS.B}</strong>. Pour chaque titre, choisissez sa place dans le plan.</p><div class="box"><ul class="list" id="pl">${planO.map(id=>`<li class="cl" data-id="${id}"><select aria-label="Place du titre"><option value="">Place…</option>${S.map(x=>`<option>${x.id}</option>`).join('')}</select><span>${S.find(s=>s.id===id).t}</span></li>`).join('')}</ul></div>
-  <div class="row"><button class="pri" id="pchk">Vérifier</button></div><p class="msg" id="pm"></p>`}
+  b+=`<p class="note">La fiche a deux parties : <strong>A. ${PARTS.A}</strong> et <strong>B. ${PARTS.B}</strong>. Choisissez la place de chaque titre dans le plan.</p><ul class="list tight" id="pl">${planO.map(id=>`<li class="cl" data-id="${id}"><select aria-label="Place du titre"><option value="">Place…</option>${S.map(x=>`<option>${x.id}</option>`).join('')}</select><span>${S.find(s=>s.id===id).t}</span></li>`).join('')}</ul>
+  <p class="msg" id="pm"></p><div class="row"><button class="pri" id="pchk">Vérifier</button></div>`}
  if(sub==='frise'){order=order||shuf(EV.map((_,i)=>i));
-  b+=`<p class="note">Du plus ancien (en haut) au plus récent (en bas). Utilisez les flèches, puis vérifiez. Les dates des événements bien placés apparaissent.</p><div class="box"><ol class="list" id="fl">${order.map((k,i)=>`<li data-k="${k}"><span>${EV[k][1]}<span class="yr" hidden> · ${yr(EV[k][0])}</span></span><span class="mv"><button data-up="${i}" aria-label="Monter">↑</button><button data-dn="${i}" aria-label="Descendre">↓</button></span></li>`).join('')}</ol></div>
-  <div class="row"><button class="pri" id="fchk">Vérifier</button><button id="fmix">Mélanger</button></div><p class="msg" id="fmm"></p>`}
+  b+=`<p class="note">Du plus ancien (en haut) au plus récent (en bas). Les dates des bons placements s\'affichent après vérification.</p><ol class="list tight" id="fl">${order.map((k,i)=>`<li data-k="${k}" ><span>${EV[k][1]}<span class="yr" hidden> · ${yr(EV[k][0])}</span></span><span class="mv"><button data-up="${i}" aria-label="Monter">↑</button><button data-dn="${i}" aria-label="Descendre">↓</button></span></li>`).join('')}</ol>
+  <p class="msg" id="fmm"></p><div class="row"><button class="pri" id="fchk">Vérifier</button><button id="fmix">Mélanger</button></div>`}
  if(sub==='defi')b+=defiV();
- b+=`</div>${finished()?'<div class="row"><button class="pri" data-go="roma">Entrer dans Rome →</button></div>':''}`;
- return shell('portes',head,b);
+ return shell('portes',head,b+'</div>');
 }
 function defiV(){
  if(!D){const pool=S.flatMap(s=>[...s.q,...s.app].map(q=>({s:s.id,q})));D={qs:shuf(pool).slice(0,10),i:0,ok:0}}
  if(D.i>=10){P.best=Math.max(P.best||0,D.ok);save();
-  return `<p class="score">${D.ok} / 10</p><p>${D.ok>=8?'Excellent, les gardes vous saluent !':D.ok>=5?'Presque ! Il faut 8 / 10 : revoyez les étapes les moins sûres et retentez.':'Reprenez quelques étapes du voyage, puis retentez le défi.'}</p><div class="row"><button class="pri" id="again">Nouveau défi</button></div>`}
+  return `<p class="score">${D.ok} / 10</p><p>${D.ok>=8?'Excellent, les gardes vous saluent !':D.ok>=5?'Presque ! Il faut 8 / 10 : revoyez les étapes les moins sûres et retentez.':'Reprenez quelques étapes du voyage, puis retentez le défi.'}</p><div class="row"><button class="pri" id="again">Nouveau défi</button>${D.ok>=8&&finished()?'<button class="pri" data-go="roma">Entrer dans Rome →</button>':''}</div>`}
  const c=D.qs[D.i];
- return `<p class="note">Question ${D.i+1} / 10 · sous-partie ${c.s} · il faut 8 bonnes réponses pour passer.</p><div class="box"><p style="margin:0 0 12px;font-weight:700;font-size:19px">${c.q[0]}</p><div class="opts" id="dop">${shuf(c.q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div></div><p class="msg" id="dm"></p>`;
+ return `<p class="qn">Question ${D.i+1} / 10 · sous-partie ${c.s} · 8 bonnes réponses pour passer</p><p class="qq">${c.q[0]}</p><div class="opts" id="dop">${shuf(c.q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div><p class="msg" id="dm"></p>`;
 }
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function romaV(){
  const n=P.name||'';const d=new Date();
- return shell('roma',`<p class="kick">Arrivée · Roma</p><h2>Bienvenue à Rome, voyageur !</h2><p class="part">Vous avez parcouru les 1 100 km de la voie et franchi toutes les épreuves.</p>`,
- `<div class="row" style="margin-bottom:16px"><label for="nm">Votre nom pour le diplôme</label><input class="txt" style="max-width:320px;text-transform:none" id="nm" value="${n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}"></div>
- <div class="dipl"><p style="margin:0">Le Sénat et le peuple romain déclarent que</p><p class="big" id="dn">${n?n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'):'…………'}</p><p style="margin:0">a voyagé de Lugdunum à Roma et maîtrise la fiche<br><strong>sur Rome, de la République à l'Empire</strong>.</p><p class="big" style="font-size:clamp(22px,4vw,32px)">Civis Romanus sum</p><p class="note" style="margin:0">« Je suis citoyen romain » · le ${d.toLocaleDateString('fr-FR')} · meilleur défi : ${P.best||0} / 10</p></div>
- <p class="note" style="margin-top:12px">Faites une capture d'écran de votre diplôme pour le montrer à votre professeur.</p>
- <div class="reward"><h3>Dernière blague, offerte par l'empereur</h3><p class="joke">Que dit un voyageur qui arrive enfin à Rome après 1 100 km de marche ?</p><button id="chute">Voir la chute</button><p class="chute" id="ch" hidden>« Veni, vidi… vidé ! » (Je suis venu, j'ai vu… et je suis épuisé !) César, lui, disait « Veni, vidi, vici » : je suis venu, j'ai vu, j'ai vaincu.</p></div>`);
+ return shell('roma',`<p class="kick">Arrivée · Roma</p><h2>Bienvenue à Rome, voyageur !</h2>`,
+ `<div class="work"><div class="cols"><div><div class="row" style="margin:0 0 .6rem;padding:0"><label for="nm">Votre nom pour le diplôme</label><input class="txt" style="max-width:16rem;text-transform:none" id="nm" value="${esc(n)}"></div>
+ <div class="dipl"><p style="margin:0">Le Sénat et le peuple romain déclarent que</p><p class="big" id="dn">${n?esc(n):'…………'}</p><p style="margin:0">a voyagé de Lugdunum à Roma et maîtrise la fiche <strong>sur Rome, de la République à l'Empire</strong>.</p><p class="big" style="font-size:clamp(1.3rem,3.4vh,2rem)">Civis Romanus sum</p><p class="note" style="margin:0">« Je suis citoyen romain » · le ${d.toLocaleDateString('fr-FR')} · meilleur défi : ${P.best||0} / 10</p></div>
+ <p class="note" style="margin:.4rem 0 0">Faites une capture d'écran de votre diplôme pour le montrer à votre professeur.</p></div>
+ <div><p class="rwh">Dernière blague, offerte par l'empereur</p><p class="joke">Que dit un voyageur qui arrive enfin à Rome après 1 100 km de marche ?</p><button id="chute">Voir la chute</button><p class="chute" id="ch" hidden>« Veni, vidi… vidé ! » (Je suis venu, j'ai vu… et je suis épuisé !) César, lui, disait « Veni, vidi, vici » : je suis venu, j'ai vu, j'ai vaincu.</p></div></div></div>`);
 }
 
 /* ---------- interactions ---------- */
@@ -382,29 +403,31 @@ V.addEventListener('click',e=>{
  const t=e.target.closest('button,b');if(!t)return;
  if(t.tagName==='B'){if(t.closest('.hide'))t.classList.add('seen');return}
  if(t.dataset.go!=null){const k=t.dataset.go;return goTo(/^\d$/.test(k)?+k:k)}
- if(t.dataset.step!=null){step=+t.dataset.step;qs=null;return render()}
+ if(t.dataset.step!=null){step=+t.dataset.step;qs=null;qi=0;return render()}
  if(t.dataset.sub){sub=t.dataset.sub;return render()}
  const s=typeof at==='number'?S[at]:null;
  if(t.id==='mask'){const r=$('#read');r.classList.toggle('hide');r.querySelectorAll('b').forEach(b=>b.classList.remove('seen'));t.textContent=r.classList.contains('hide')?'Afficher les mots-clés':'Masquer les mots-clés';return}
  if(t.id==='chk'){const ans=JSON.parse($('#gap').dataset.ans);let ok=0;
   V.querySelectorAll('#gap select').forEach(sl=>{const g=sl.value===ans[sl.dataset.a];sl.className=g?'good':'bad';ok+=g});
-  const m=$('#gm');if(ok===ans.length){st(s.id).g=true;save();refreshRw();m.className='msg ok';m.innerHTML='Parfait, tout est juste ! <button class="pri" data-step="2" style="margin-left:8px">Étape suivante : Comprendre →</button>'}
+  const m=$('#gm');if(ok===ans.length){st(s.id).g=true;save();refreshSteps();m.className='msg ok';m.innerHTML='Parfait, tout est juste ! <button class="pri" data-step="2" style="margin-left:8px">Étape suivante : Comprendre →</button>'}
   else{m.className='msg ko';m.textContent=`${ok} / ${ans.length} bonnes réponses. Corrigez les cases en rouge.`}return}
  if(t.id==='achk'){const A=s.ana;let ok=0;
   V.querySelectorAll('#ana li').forEach(li=>{const sl=li.querySelector('select'),g=sl.value!==''&&+sl.value===A.it[+li.dataset.k][1];li.className='cl '+(g?'good':'bad');ok+=g});
-  const m=$('#am');if(ok===A.it.length){st(s.id).n=true;save();refreshRw();m.className='msg ok';m.textContent=done(s.id)?'Analyse réussie : l\'étape est terminée, découvrez votre récompense !':'Analyse réussie ! Il vous reste des épreuves sans ✓ pour terminer l\'étape.'}
+  const m=$('#am');if(ok===A.it.length){st(s.id).n=true;save();refreshSteps();m.className='msg ok';m.innerHTML=done(s.id)?'Analyse réussie : l\'étape est terminée ! <button class="pri" data-step="5" style="margin-left:8px">★ Ouvrir la récompense</button>':'Analyse réussie ! Il vous reste des épreuves sans ✓ pour terminer l\'étape.'}
   else{m.className='msg ko';m.textContent=`${ok} / ${A.it.length} bien classés. Réfléchissez au lien entre les éléments en rouge, puis corrigez.`}return}
- if(t.closest('#quiz')){const qd=t.closest('.q');if(qd.dataset.d)return;qd.dataset.d=1;
-  const good=t.dataset.j==='0';t.classList.add(good?'good':'bad');if(!good)qd.querySelector('[data-j="0"]').classList.add('good');
-  qs=qs||[];qs.push(good);const tot=V.querySelectorAll('#quiz .q').length,key=step===2?'q':'a';
-  if(qs.length===tot){const n=qs.filter(Boolean).length,x=st(s.id);x[key]=Math.max(x[key]||0,n);save();refreshRw();
-   const m=$('#qm');m.className='msg '+(n>=2?'ok':'ko');m.textContent=n>=2?(done(s.id)?`${n} / ${tot} : étape terminée, découvrez votre récompense !`:`${n} / ${tot} : bravo, épreuve validée !`):`${n} / ${tot} : relisez la fiche et recommencez.`}
-  return}
- if(t.id==='redo'){qs=null;return render()}
+ if(t.closest('#quiz')){const box=$('#quiz');if(box.dataset.d)return;box.dataset.d=1;
+  const good=t.dataset.j==='0';t.classList.add(good?'good':'bad');if(!good)box.querySelector('[data-j="0"]').classList.add('good');
+  qs.push(good);const L=QL,last=qs.length===L.length;
+  if(last){const n=qs.filter(Boolean).length,x=st(s.id),key=step===2?'q':'a';x[key]=Math.max(x[key]||0,n);save();refreshSteps()}
+  $('#qm').className='msg '+(good?'ok':'ko');$('#qm').textContent=good?'Bonne réponse !':'Pas tout à fait : la bonne réponse est en vert.';
+  $('#qnext').innerHTML=`<button class="pri" id="qgo">${last?'Voir mon score →':'Question suivante →'}</button>`;$('#qgo').focus();return}
+ if(t.id==='qgo'){qi++;const keep=qs;render();return}
+ if(t.id==='redo'){qs=null;qi=0;return render()}
  if(t.id==='chute'){$('#ch').hidden=false;t.hidden=true;return}
  if(t.id==='rchk'){let ok=0;V.querySelectorAll('.num').forEach(n=>{const g=+n.value===+n.dataset.n;n.className='num '+(g?'good':'bad');ok+=g});const m=$('#rm');m.className='msg '+(ok===5?'ok':'ko');m.textContent=ok===5?'Optime ! (« Très bien ! » en latin) Vous lisez les chiffres romains comme un vrai scribe.':`${ok} / 5. Indice : CD = 500 − 100 = 400.`;return}
  if(t.dataset.m!=null){const n=+t.dataset.m,c=mem.cards[n];if(mem.ok.includes(c.k)||mem.up.includes(n)||mem.up.length===2)return;mem.up.push(n);
-  if(mem.up.length===2){mem.tries++;const [a,b]=mem.up.map(x=>mem.cards[x]);if(a.k===b.k){mem.ok.push(a.k);mem.up=[];$('#rw').innerHTML=rewardV(at)}else{$('#rw').innerHTML=rewardV(at);setTimeout(()=>{mem.up=[];$('#rw').innerHTML=rewardV(at)},1000)}}else $('#rw').innerHTML=rewardV(at);return}
+  const re=()=>{$('#rw').outerHTML=rewardV(at).replace(/<div class="row">[\s\S]*$/,'')};
+  if(mem.up.length===2){mem.tries++;const [a,b]=mem.up.map(x=>mem.cards[x]);if(a.k===b.k){mem.ok.push(a.k);mem.up=[];re()}else{re();setTimeout(()=>{mem.up=[];re()},1000)}}else re();return}
  if(t.id==='czb'){const v=$('#cz').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');const m=$('#czm');
   if(v==='TOUSLESCHEMINSMENENTAROME'){m.className='msg ok';m.textContent='Message déchiffré : « Tous les chemins mènent à Rome ». César serait fier de vous !'}else{m.className='msg ko';m.textContent='Pas encore… Cherchez chaque lettre dans la ligne du haut et lisez celle qui est juste en dessous.'}return}
  if(t.dataset.up!=null||t.dataset.dn!=null){const i=+(t.dataset.up??t.dataset.dn),j=t.dataset.up!=null?i-1:i+1;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render();V.querySelector(`[data-${t.dataset.up!=null?'up':'dn'}="${j}"]`)?.focus();return}
@@ -417,10 +440,10 @@ V.addEventListener('click',e=>{
   const m=$('#dm');m.className='msg '+(g?'ok':'ko');m.textContent=g?'Bonne réponse !':'Pas tout à fait…';setTimeout(()=>{D.i++;D.lock=0;render()},g?900:1800);return}
  if(t.id==='again'){D=null;return render()}
 });
-function refreshRw(){refresh();const r=$('#rw');if(r&&typeof at==='number')r.innerHTML=rewardV(at);V.querySelectorAll('.steps button').forEach((b,k)=>{b.textContent=(k?k+' · ':'')+STEPS[k][0]+(pass(S[at].id,k)?' ✓':'')})}
+function refreshSteps(){refresh();const bar=V.querySelector('.steps');if(bar&&typeof at==='number'){const tmp=document.createElement('div');tmp.innerHTML=stepBar(S[at]);bar.replaceWith(tmp.firstElementChild)}}
 V.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){e.target.className='';const li=e.target.closest('li');if(li)li.className=li.classList.contains('cl')?'cl':''}});
 V.addEventListener('input',e=>{if(e.target.id==='nm'){P.name=e.target.value.slice(0,60);save();$('#dn').textContent=P.name||'…………'}});
-$('#tcb').addEventListener('click',()=>{const ok=$('#tc').value.trim().toUpperCase()==='SPQR';$('#fm').textContent=ok?'Accès libre activé : toutes les étapes sont ouvertes.':'Code incorrect.';if(ok){P.free=true;save();refresh()}});
+$('#tcb').addEventListener('click',()=>{const ok=$('#tc').value.trim().toUpperCase()==='SPQR';$('#fm').textContent=ok?'Accès libre activé.':'Code incorrect.';if(ok){P.free=true;save();refresh()}});
 let rs=0;$('#rst').addEventListener('click',e=>{if(!rs){rs=1;e.target.textContent='Cliquez encore pour tout effacer';setTimeout(()=>{rs=0;e.target.textContent='Recommencer le voyage'},4000);return}
  P={};save();mem=null;D=null;order=null;planO=null;at='start';rs=0;e.target.textContent='Recommencer le voyage';render()});
 render();
