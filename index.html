@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Lugdunum à Rome</title>
+<meta name="claude:search" content="Parcours d'apprentissage interactif en forme de voyage sur une voie romaine, de Lugdunum (Lyon) à Rome, pour réviser une fiche d'histoire sur Rome, de la République à l'Empire, et l'intégration des peuples conquis. Chaque étape a un paysage romain stylisé, une leçon, des exercices de mémorisation, compréhension, application et analyse, puis une récompense : blague ou mini-jeu (chiffres romains, memory latin, code de César). Carte routière, jauge de distance et diplôme à l'arrivée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un carnet de voyage d'élève, enjoué mais clair, qui vouvoie.
+   IDEA: une carte routière romaine (façon table de Peutinger) : chaque relais de la voie est une sous-partie de la fiche.
+   PICTURE: la carte de Lugdunum à Roma avec le voyageur ; chaque étape s'ouvre sur un paysage romain stylisé.
+   COLOUR and TYPE: rouge pompéien, terre ocre, mer turquoise, or pour la réussite ; Cinzel + Source Sans 3.
+   LAYOUT: bandeau rouge (titre, carte, jauge), puis l'étape en une colonne posée sur son paysage. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141118);--ink:light-dark(#1f1a24,#f1ece6);--mut:light-dark(#5d5663,#b7aebd);--red:light-dark(#9e2a2b,#7d1f22);--hi:light-dark(#9e2a2b,#f08b80);--gold:#e2a72e;--card:light-dark(#f4f3f6,#211d27);--line:light-dark(#dcd8df,#3a3441);--ok:light-dark(#22784a,#5fcf8f);--ko:light-dark(#b9322a,#ff7b6e);--land:light-dark(#f1e2c2,#3a3226);--sea:light-dark(#3f93a3,#1d4f5a);--mtn:light-dark(#b9a585,#6d5f4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff}
+.hero h1{font-size:clamp(30px,5vw,50px)}
+.hero p{margin:8px 0 0;max-width:66ch;opacity:.92}
+.mapw{margin-top:20px;border-radius:16px;overflow-x:auto;background:var(--land);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mapw svg{display:block;width:100%;min-width:820px;height:auto}
+.mapw text{font-family:Cinzel,Georgia,serif;font-weight:700}
+.nd{cursor:pointer}.nd.lock{cursor:not-allowed}
+.nd:hover circle.c,.nd:focus circle.c{stroke-width:5}
+.trav{animation:hop .9s ease-out}
+@keyframes hop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.maphint{font-size:14px;opacity:.85;margin-top:8px}
+.gauge{margin-top:16px}
+.gauge .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:700;margin-bottom:6px}
+.gauge .pct{font-family:Cinzel,Georgia,serif;font-size:22px;color:var(--gold)}
+.gauge .bar{height:16px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.gauge .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c98a17,#f2c14e);transition:width .6s ease}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <h1>De Lugdunum à Rome</h1>
+  <p>Vous partez de Lugdunum, capitale des Gaules, pour rejoindre Rome par la voie romaine. À chaque relais, une partie de la fiche à maîtriser, puis une récompense. Aux portes de Rome, trois dernières épreuves vous attendent.</p>
+  <div class="mapw"><svg id="map" viewBox="0 0 1000 380" role="img" aria-label="Carte du voyage de Lugdunum à Rome"></svg></div>
+  <p class="maphint">Cliquez sur une étape de la carte pour l'ouvrir. Une étape s'ouvre quand la précédente est terminée.</p>
+  <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avancée du voyage"></div>
+ </div>
+</header>
+
+<style>
+.stage{position:relative;padding:0 max(5vw,16px) 40px}
+.scene{position:absolute;inset:0 0 auto 0;height:330px;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;background:linear-gradient(transparent,var(--bg))}
+.inner{position:relative;z-index:1;max-width:820px;margin:0 auto;padding-top:180px}
+.head{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(4px);border-radius:16px;padding:18px 22px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.kick{color:var(--hi);font-weight:700;margin:0 0 4px}
+.head h2{font-size:clamp(26px,3.6vw,36px)}
+.head .part{margin:6px 0 0;color:var(--mut)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
+.steps button.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);font-weight:700}
+.note{color:var(--mut);font-size:15px;margin:0 0 14px}
+.box{background:var(--card);border-radius:14px;padding:clamp(16px,3vw,26px)}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:.5em 0}
+.box b{color:var(--hi);transition:filter .2s}
+.hide b{filter:blur(6px);cursor:pointer;background:var(--line);border-radius:4px}
+.hide b.seen{filter:none;background:none}
+figure{margin:0 0 18px}
+figure img{width:100%;max-height:380px;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+figure.tall img{object-fit:contain;background:var(--card)}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+figcaption a{color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.gap{line-height:2.4}
+.gap select{font-size:16px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:2px 6px;margin:0 2px}
+.good{border-color:var(--ok)!important;box-shadow:0 0 0 2px var(--ok)!important}
+.bad{border-color:var(--ko)!important;box-shadow:0 0 0 2px var(--ko)!important}
+.q{margin:0 0 22px}.q p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;background:var(--bg)}
+.msg{font-weight:700;margin:14px 0 0}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.list li.cl{grid-template-columns:auto minmax(0,1fr)}
+.list select{font-size:16px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:2px 6px}
+.mv{display:flex;gap:4px}.mv button{padding:4px 12px}
+.yr{font-weight:700;color:var(--mut);white-space:nowrap}
+.lock{opacity:.9}
+.reward{margin-top:26px;border:2px dashed var(--gold);border-radius:16px;padding:18px 20px;background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
+.reward h3{font-size:22px;margin-bottom:8px}
+.joke{font-size:19px;font-weight:600}
+.chute{font-size:19px;margin-top:10px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.mem button{min-height:64px;font-weight:700;background:var(--red);color:#fff;border:0}
+.mem button.up{background:var(--bg);color:var(--ink);border:2px solid var(--gold)}
+.mem button.ok{background:var(--gold);color:#3a2600}
+.num{width:110px;font-size:16px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 8px}
+.txt{width:100%;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;text-transform:uppercase}
+.code{font-family:ui-monospace,monospace;font-size:15px;overflow-x:auto;white-space:nowrap;background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.7}
+.secret{font-family:Cinzel,Georgia,serif;font-size:clamp(18px,3vw,24px);letter-spacing:2px;color:var(--hi);overflow-wrap:anywhere}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.sub button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.dipl{text-align:center;border:6px double var(--gold);border-radius:12px;padding:28px 18px;background:var(--bg)}
+.dipl .big{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,6vw,48px);color:var(--hi);margin:8px 0}
+.score{font-family:Cinzel,Georgia,serif;font-size:clamp(40px,8vw,64px);color:var(--hi);margin:0}
+footer{color:var(--mut);font-size:14px}
+footer input{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:4px 10px;width:150px}
+</style>
+<main id="view"></main>
+<footer class="band"><div class="wrap">
+ <p>Parcours construit à partir de la fiche « Résumé de cours : Rome ». Votre progression reste enregistrée dans ce navigateur. Images : Wikimedia Commons (crédits sous chaque image).</p>
+ <div class="row"><label for="tc">Code enseignant</label><input id="tc" autocomplete="off"><button id="tcb">Valider</button><button id="rst">Recommencer le voyage</button><span id="fm"></span></div>
+</div></footer>
+
+<script>
+{
+const S=[
+{id:'A1',part:'A',t:'La République (509 – 27 av. J.-C.)',
+pts:['Selon la tradition, Rome est d\'abord gouvernée par des **rois**.','En **509 av. J.-C.**, les Romains chassent leur dernier roi et fondent la **République** : le pouvoir n\'appartient plus à un seul homme.','Les citoyens votent dans des **assemblées**, mais de façon beaucoup plus **inégalitaire** qu\'à Athènes : les plus riches ont plus de poids et occupent les postes importants.','Les **magistrats** sont élus pour **un an**. Les plus célèbres sont les deux **consuls**, qui commandent l\'armée et dirigent la guerre.','Le **Sénat** (**300 membres**, choisis parmi les plus riches et les anciens magistrats) dirige la politique extérieure : il décide des alliances et des guerres.'],
+gap:'En {509} av. J.-C., les Romains chassent leur dernier roi et fondent la {République}. Les {magistrats} sont élus pour un an ; les deux {consuls} commandent l\'armée. Le {Sénat} décide des alliances et des guerres.',
+q:[['Qui commande l\'armée sous la République ?',['Les deux consuls','Le Sénat','L\'empereur','Les assemblées']],['Combien de membres compte le Sénat ?',['300','100','500','1 000']],['Comparé à Athènes, le vote à Rome est…',['plus inégalitaire : les riches pèsent davantage','plus égalitaire','tiré au sort','réservé aux consuls']]]},
+{id:'A2',part:'A',t:'La crise de la République',
+pts:['Grâce à ses **conquêtes**, Rome domine toute la **Méditerranée**.','Mais la croissance de l\'empire provoque des crises : les **inégalités sociales** s\'accroissent entre les riches et les **petits paysans ruinés**.','C\'est le temps des **généraux** : appuyés sur leurs soldats, ils se disputent le pouvoir au cours de **guerres civiles**.','**Jules César** devient le maître de Rome, mais il est assassiné en **44 av. J.-C.** par des sénateurs qui l\'accusent de vouloir devenir **roi**.'],
+gap:'Grâce à ses {conquêtes}, Rome domine la Méditerranée, mais les {inégalités} s\'accroissent. Les {généraux} se disputent le pouvoir lors de {guerres civiles}. {Jules César} est assassiné en {44} av. J.-C.',
+q:[['Pourquoi César est-il assassiné ?',['On l\'accuse de vouloir devenir roi','Il a perdu une guerre','Il était chrétien','Il refusait les conquêtes']],['Qui s\'appauvrit avec les conquêtes ?',['Les petits paysans','Les sénateurs','Les généraux','Les consuls']],['Sur qui s\'appuient les généraux pour prendre le pouvoir ?',['Sur leurs soldats','Sur le Sénat','Sur les assemblées','Sur les rois']]]},
+{id:'A3',part:'A',t:'L\'Empire (27 av. J.-C. – 476)',
+pts:['En **27 av. J.-C.**, **Auguste**, fils adoptif de César, devient le **premier empereur**. Il conserve en apparence les institutions de la République, mais **concentre en réalité tous les pouvoirs**.','Au **IIIe siècle**, nouvelle crise : attaques des **Barbares** aux frontières et des **Perses** à l\'Est, crise économique, diffusion du **christianisme**.','L\'empereur **Constantin** autorise le christianisme (**313**) et déplace la capitale à **Constantinople** (**330**), plus proche des frontières menacées.','L\'Empire est **divisé en deux** (**395**). La partie occidentale s\'effondre en **476** sous les coups des Barbares ; la partie orientale survit encore près de **mille ans**.'],
+gap:'En {27} av. J.-C., {Auguste} devient le premier empereur. {Constantin} autorise le christianisme en {313} et déplace la capitale à {Constantinople} en 330. L\'Empire est divisé en {395} ; la partie occidentale tombe en {476}.',
+q:[['Que fait Auguste des institutions de la République ?',['Il les garde en apparence mais concentre tous les pouvoirs','Il supprime le Sénat','Il rend le pouvoir au peuple','Il partage le pouvoir avec les consuls']],['Pourquoi Constantin choisit-il Constantinople ?',['Elle est plus proche des frontières menacées','C\'est sa ville natale','Elle est plus grande que Rome','Elle n\'a pas de Barbares']],['Que devient la partie orientale de l\'Empire après 476 ?',['Elle survit encore près de mille ans','Elle s\'effondre aussi','Elle est conquise par les Perses','Elle redevient une République']]]},
+{id:'A4',part:'A',t:'Les forces de l\'Empire',
+pts:['Une **administration solide** : l\'Empire est divisé en **provinces**, dirigées par des **gouverneurs**.','Les **cités** restent très **autonomes** : elles ont leurs propres magistrats et gèrent leurs affaires locales.','Une **armée puissante** : environ **40 légions** à la fin du Ier siècle, installées le long des **frontières**.'],
+gap:'L\'Empire est divisé en {provinces} dirigées par des {gouverneurs}. Les {cités} gèrent leurs affaires locales. Environ {40} {légions} protègent les {frontières}.',
+q:[['Qui dirige une province ?',['Un gouverneur','Un consul','Un roi','Le Sénat local']],['Comment sont gouvernées les cités ?',['Elles sont très autonomes, avec leurs magistrats','Directement par l\'empereur','Par les légions','Par les Barbares']],['Où sont installées les légions ?',['Le long des frontières','À Rome seulement','Dans les ports','En Italie seulement']]]},
+{id:'B1',part:'B',t:'Une citoyenneté de plus en plus ouverte',
+pts:['Être citoyen donne des **droits** (voter, être élu, être jugé selon le droit romain) et des **devoirs** (servir dans l\'armée, payer des impôts).','Contrairement à Athènes, Rome accorde **progressivement** la citoyenneté aux peuples conquis.','**89 av. J.-C.** : aux hommes libres d\'**Italie**.','**48 ap. J.-C.** : l\'empereur **Claude** permet aux notables gaulois d\'entrer au **Sénat**.','**212 ap. J.-C.** : l\'**édit de Caracalla** accorde la citoyenneté à **tous les hommes libres** de l\'Empire.'],
+gap:'Le citoyen a des devoirs : servir dans l\'{armée} et payer des {impôts}. En {89} av. J.-C., les hommes libres d\'{Italie} deviennent citoyens. En 48, l\'empereur {Claude} ouvre le Sénat à des notables gaulois. En {212}, l\'édit de {Caracalla} accorde la citoyenneté à tous les hommes libres.',
+q:[['Lequel de ces éléments est un devoir du citoyen ?',['Servir dans l\'armée','Voter','Être élu','Être jugé selon le droit romain']],['Qui reçoit la citoyenneté en 212 ?',['Tous les hommes libres de l\'Empire','Tous les habitants, esclaves compris','Seulement les Gaulois','Seulement les Italiens']],['Qu\'est-ce qui distingue Rome d\'Athènes ?',['Rome ouvre peu à peu la citoyenneté aux peuples conquis','Rome réserve la citoyenneté aux sénateurs','Athènes est plus ouverte que Rome','Rien, elles font pareil']]]},
+{id:'B2',part:'B',t:'Favoriser la romanisation',
+pts:['La **romanisation** est l\'adoption par les peuples conquis de la **langue**, des **coutumes** et du **mode de vie** romains.','**Tolérance religieuse** : les peuples conquis gardent leurs dieux, mais les **sacrifices humains** sont interdits et tous doivent participer au **culte impérial** (honorer l\'empereur comme un dieu).','Les **chrétiens**, qui ne croient qu\'en un seul Dieu, refusent ce culte : ils sont **persécutés jusqu\'à Constantin**.','Pour devenir Romain : **combattre** pour l\'Empire (les **soldats auxiliaires** deviennent citoyens à la fin de leur service), parler le **latin**, devenir citoyen.'],
+gap:'La {romanisation} est l\'adoption de la langue et du mode de vie romains. Tous doivent participer au {culte impérial}. Les {chrétiens} le refusent et sont persécutés jusqu\'à {Constantin}. Les soldats {auxiliaires} deviennent citoyens à la fin de leur service ; parler le {latin} aide aussi.',
+q:[['Qu\'est-ce que la romanisation ?',['L\'adoption de la langue, des coutumes et du mode de vie romains','La conquête militaire d\'un peuple','L\'expulsion des peuples conquis','Un impôt payé à Rome']],['Qu\'est-ce qui est interdit aux peuples conquis ?',['Les sacrifices humains','Garder leurs dieux','Parler latin','Aller aux thermes']],['Pourquoi les chrétiens sont-ils persécutés ?',['Ils refusent le culte impérial','Ils refusent de payer l\'impôt','Ils parlent grec','Ils refusent de vivre en ville']]]},
+{id:'B3',part:'B',t:'Des villes romaines dans tout l\'Empire',
+pts:['Des villes sont créées partout sur un **modèle identique**, inspiré de Rome : un **forum** (place publique), des **temples**, des bains publics (**thermes**), un **théâtre**, souvent un **amphithéâtre** et des **aqueducs**.','Ces villes fascinent par leur **luxe** et leur **confort** : elles attirent les populations locales vers le **mode de vie romain**.','En Gaule, **Nîmes** ou **Lyon** en sont de bons exemples.'],
+gap:'Les villes suivent un modèle {identique}, inspiré de Rome. Le {forum} est la place publique ; les bains publics s\'appellent les {thermes}. Leur {luxe} et leur confort attirent les populations locales. En Gaule, {Nîmes} et Lyon en sont de bons exemples.',
+q:[['Comment s\'appelle la place publique d\'une ville romaine ?',['Le forum','Les thermes','L\'amphithéâtre','L\'aqueduc']],['Pourquoi ces villes favorisent-elles la romanisation ?',['Leur luxe et leur confort attirent les habitants','Elles sont obligatoires pour tous','On y vit sans payer d\'impôts','Elles sont réservées aux soldats']],['Quelle ville est un exemple de ville romaine en Gaule ?',['Lyon','Athènes','Carthage','Constantinople']]]}
+];
+const X={
+A1:{app:[['En 450 av. J.-C., un Romain très riche et un petit artisan votent dans la même assemblée. Que se passe-t-il ?',['Le vote du riche pèse plus lourd','Leurs votes pèsent exactement autant','Seul l\'artisan a le droit de voter','Le Sénat vote à leur place']],['Rome hésite à entrer en guerre contre une cité voisine. Quelle institution prend la décision ?',['Le Sénat','Le roi','Les petits paysans','Un seul consul, sans consulter personne']]],
+ ana:{i:'Pouvoir d\'un seul ou pouvoir partagé ? Classez chaque élément.',c:['Royauté : un seul homme','République : pouvoir partagé'],it:[['Gouvernement de Rome avant 509 av. J.-C.',0],['Deux consuls élus pour un an',1],['Le pouvoir appartient à un seul homme',0],['Un Sénat qui décide des guerres',1],['Des citoyens qui votent dans des assemblées',1]]}},
+A2:{app:[['Un petit paysan revient de dix ans de guerre et trouve sa ferme ruinée, rachetée par un riche voisin. Quel phénomène de la fiche ce cas illustre-t-il ?',['L\'accroissement des inégalités sociales','La romanisation','Le culte impérial','L\'édit de Caracalla']],['Un général marche sur Rome avec ses soldats pour s\'emparer du pouvoir. De quoi s\'agit-il ?',['D\'une guerre civile','D\'une conquête','D\'une élection','D\'une romanisation']]],
+ ana:{i:'Reconstituez l\'enchaînement : est-ce une cause ou une conséquence de la crise de la République ?',c:['Cause de la crise','Conséquence de la crise'],it:[['Les conquêtes font grandir l\'empire',0],['Les inégalités entre riches et petits paysans s\'accroissent',0],['Les généraux se disputent le pouvoir dans des guerres civiles',1],['Jules César devient le maître de Rome',1],['César est assassiné en 44 av. J.-C.',1]]}},
+A3:{app:[['En 10 av. J.-C., un sénateur constate que le Sénat se réunit toujours, mais qu\'Auguste décide de tout. Comment l\'expliquer ?',['Auguste garde les institutions en apparence mais concentre les pouvoirs','Le Sénat a été supprimé','Rome est officiellement redevenue une royauté','Les consuls gouvernent à la place d\'Auguste']],['Un habitant de Constantinople vit en l\'an 500. Dans quel État vit-il ?',['Dans la partie orientale de l\'Empire, qui existe toujours','Dans l\'Empire d\'Occident','Dans la République romaine','Dans l\'Empire perse']]],
+ ana:{i:'Au IIIe et au IVe siècle : est-ce une menace pour l\'Empire ou une réponse de l\'Empire ?',c:['Menace pour l\'Empire','Réponse de l\'Empire'],it:[['Attaques des Barbares aux frontières',0],['Attaques des Perses à l\'Est',0],['Crise économique',0],['Capitale déplacée à Constantinople',1],['Christianisme autorisé en 313',1]]}},
+A4:{app:[['Un habitant de Nîmes souhaite qu\'on répare une rue de sa ville. Qui s\'en occupe ?',['Les magistrats de la cité','L\'empereur en personne','Le Sénat de Rome','Les légions']],['Des Barbares franchissent la frontière du Rhin. Qui intervient en premier ?',['Les légions installées le long des frontières','Les magistrats de Nîmes','Le Sénat de Rome','Les assemblées de citoyens']]],
+ ana:{i:'Quelle force de l\'Empire chaque élément illustre-t-il ?',c:['Une administration solide','Une armée puissante'],it:[['Des provinces',0],['Des gouverneurs',0],['Des cités autonomes',0],['Environ 40 légions',1],['La protection des frontières',1]]}},
+B1:{app:[['En 100 av. J.-C., un homme libre né en Italie, hors de Rome, est-il citoyen romain ?',['Non, pas encore : il faut attendre 89 av. J.-C.','Oui, depuis 509 av. J.-C.','Oui, grâce à l\'édit de Caracalla','Non, et il ne le sera jamais']],['En 220, un homme libre né dans une province d\'Orient de l\'Empire est-il citoyen ?',['Oui, grâce à l\'édit de Caracalla de 212','Non, seuls les Italiens le sont','Seulement s\'il est sénateur','Non, seuls les Gaulois le sont']]],
+ ana:{i:'Être citoyen romain : est-ce un droit ou un devoir ?',c:['Droit','Devoir'],it:[['Voter',0],['Être élu',0],['Être jugé selon le droit romain',0],['Servir dans l\'armée',1],['Payer des impôts',1]]}},
+B2:{app:[['Un Gaulois continue d\'honorer ses dieux, parle latin et participe au culte impérial. Que risque-t-il ?',['Rien : il respecte les règles romaines','D\'être persécuté','De perdre sa cité','D\'être exclu de l\'armée']],['Un soldat auxiliaire né en Gaule termine son service. Que gagne-t-il ?',['La citoyenneté romaine','Une place au Sénat','Le titre de consul','Le gouvernement d\'une province']]],
+ ana:{i:'Dans la politique religieuse et la romanisation : est-ce autorisé ou interdit ?',c:['Autorisé ou encouragé','Interdit ou puni'],it:[['Garder ses propres dieux',0],['Parler latin',0],['Combattre comme soldat auxiliaire',0],['Pratiquer des sacrifices humains',1],['Refuser le culte impérial',1]]}},
+B3:{app:[['Des archéologues fouillent une ville de Gaule : ils trouvent un forum, des thermes et un aqueduc. Que peuvent-ils en conclure ?',['C\'est une ville construite sur le modèle romain','C\'est une cité grecque','C\'est un camp barbare','C\'est la capitale de l\'Empire']],['Un notable gaulois fréquente les thermes et le théâtre de Lyon. Qu\'illustre son comportement ?',['La romanisation','La crise du IIIe siècle','La guerre civile','La division de l\'Empire']]],
+ ana:{i:'À quoi sert chaque élément de la ville romaine ?',c:['Vie publique et religieuse','Loisirs et confort'],it:[['Le forum',0],['Les temples',0],['Les thermes',1],['Le théâtre',1],['L\'amphithéâtre',1],['Les aqueducs',1]]}}
+};
+S.forEach(s=>Object.assign(s,X[s.id]));
+const STEPS=[['Lire',''],['Mémoriser','Niveau 1 de Bloom · mémoriser : retrouvez les mots exacts de la fiche.'],['Comprendre','Niveau 2 de Bloom · comprendre : montrez que vous savez expliquer le pourquoi et le comment. Il faut au moins 2 bonnes réponses sur 3.'],['Appliquer','Niveau 3 de Bloom · appliquer : utilisez vos connaissances pour résoudre une situation nouvelle. Il faut 2 bonnes réponses sur 2.'],['Analyser','Niveau 4 de Bloom · analyser : triez et reliez les éléments entre eux. Tout doit être juste.']];
+const PARTS={A:'Un État capable d\'évoluer',B:'L\'intégration progressive de nouveaux citoyens'};
+const EV=[[-509,'Fondation de la République'],[-89,'Citoyenneté aux hommes libres d\'Italie'],[-44,'Assassinat de Jules César'],[-27,'Auguste, premier empereur'],[48,'Claude ouvre le Sénat aux notables gaulois'],[212,'Édit de Caracalla'],[313,'Constantin autorise le christianisme'],[330,'Capitale à Constantinople'],[395,'L\'Empire est divisé en deux'],[476,'Chute de l\'Empire d\'Occident']];
+const yr=y=>y<0?(-y)+' av. J.-C.':y+' ap. J.-C.';
+
+const IMG={
+A1:['Cicéron dénonce Catilina devant le Sénat : la fresque de Cesare Maccari (1888) montre le Sénat, cœur de la République.','Cesare Maccari, domaine public','https://commons.wikimedia.org/wiki/File:Cicero_Denounces_Catiline_in_the_Roman_Senate_by_Cesare_Maccari.png'],
+A2:['La Mort de César, peinte par Vincenzo Camuccini au début du XIXe siècle : l\'assassinat de 44 av. J.-C.','Vincenzo Camuccini, domaine public','https://commons.wikimedia.org/wiki/File:Vincenzo_Camuccini_-_La_morte_di_Cesare_(cropped_3-2).jpg'],
+A3:['L\'Auguste de Prima Porta (musées du Vatican) : le premier empereur représenté en chef de guerre victorieux.','Photo Till Niermann, domaine public','https://commons.wikimedia.org/wiki/File:Statue-Augustus.jpg',1],
+A4:['L\'Empire romain à son extension maximale, en 117 : des provinces tout autour de la Méditerranée.','Carte de Tataryn, CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Roman_Empire_Trajan_117AD.png',1],
+B1:['La Table claudienne, conservée à Lyon : le discours de l\'empereur Claude, en 48, pour ouvrir le Sénat aux notables gaulois.','Photo Morburre, CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Lyon-TableClaudienne.jpg'],
+B2:['La Maison Carrée de Nîmes, temple dédié aux petits-fils d\'Auguste : un lieu du culte impérial en Gaule.','Photo Krzysztof Golik, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Maison_Carree_in_Nimes_(16).jpg'],
+B3:['Le pont du Gard, une partie de l\'aqueduc qui apportait l\'eau à Nîmes.','Photo Benh Lieu Song, CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg']};
+const ST=[['Vienna','Vienne'],['Cularo','Grenoble'],['Brigantio','Briançon'],['Augusta Taurinorum','Turin'],['Genua','Gênes'],['Luna','Luni'],['Pisae','Pise']];
+const PT=[[80,80],[170,140],[250,190],[350,130],[450,90],[560,175],[650,215],[740,250],[850,285],[935,315]];
+const REW=[
+ {k:'joke',q:'Un légionnaire entre dans une taverne, lève deux doigts et dit au patron…',a:'« Cinq cervoises, s\'il vous plaît ! » (Deux doigts levés, cela fait un V… et V, en chiffres romains, c\'est 5.)'},
+ {k:'roman'},
+ {k:'joke',q:'Pourquoi les légionnaires n\'avaient-ils jamais besoin de carte pour rentrer chez eux ?',a:'Parce que tous les chemins mènent à Rome !'},
+ {k:'memory'},
+ {k:'joke',q:'Comment l\'empereur Caracalla a-t-il réglé, en 212, tous les problèmes de papiers de l\'Empire ?',a:'Il a dit : « Tous les hommes libres sont citoyens. Voilà, plus de file d\'attente au guichet ! »'},
+ {k:'cesar'},
+ {k:'joke',q:'Pourquoi les thermes romains étaient-ils toujours pleins à craquer ?',a:'Parce que tout le monde voulait se faire mousser… et prendre un bain de foule !'}];
+const KEY='rome-didacticiel-v1';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const st=id=>P[id]||(P[id]={g:false,q:0,a:0,n:false});
+const pass=(id,k)=>{const s=st(id);return k===1?s.g:k===2?s.q>=2:k===3?s.a>=2:k===4?!!s.n:false};
+const done=id=>[1,2,3,4].every(k=>pass(id,k));
+const open=i=>P.free||i===0||done(S[i-1].id);
+const gates=()=>P.free||S.every(s=>done(s.id));
+const finished=()=>P.plan&&P.frise&&(P.best||0)>=8;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rich=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const $=s=>document.querySelector(s);
+const V=$('#view');
+let at='start',step=0,qs=null,lastPc=0,sub='plan',order=null,planO=null,D=null,mem=null;
+
+/* ---------- paysages stylisés ---------- */
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1200" height="300" fill="url(#sk)"/>`;
+const sun=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".9"/>`;
+const hill=(y,amp,c,f=1)=>{let d=`M0,300 L0,${y}`;for(let x=0;x<=1200;x+=40)d+=` L${x},${(y+amp*Math.sin(x/(130*f)+seed%7)+amp*.4*Math.sin(x/(47*f))).toFixed(1)}`;return `<path d="${d} L1200,300Z" fill="${c}"/>`};
+const mtns=(base,h,c,snow,n=9)=>{let s='';for(let i=0;i<n;i++){const x=i*1200/(n-1)+(rnd()-.5)*60,hh=h*(.6+rnd()*.5),w=hh*1.3;s+=`<path d="M${x-w},${base} L${x},${base-hh} L${x+w},${base}Z" fill="${c}"/>`;if(snow)s+=`<path d="M${x-hh*.28},${base-hh*.78} L${x},${base-hh} L${x+hh*.28},${base-hh*.78} L${x+hh*.1},${base-hh*.72} L${x},${base-hh*.8} L${x-hh*.12},${base-hh*.7}Z" fill="#fbfbff"/>`}return s};
+const cyp=(x,b,h,c='#2f4a2c')=>`<path d="M${x},${b-h} C${x+h*.16},${b-h*.6} ${x+h*.14},${b-h*.15} ${x},${b} C${x-h*.14},${b-h*.15} ${x-h*.16},${b-h*.6} ${x},${b-h}Z" fill="${c}"/>`;
+const olive=(x,b,r,c='#6f8a4a')=>`<rect x="${x-3}" y="${b-r}" width="6" height="${r}" fill="#5b4632"/><ellipse cx="${x}" cy="${b-r-r*.4}" rx="${r*1.1}" ry="${r*.75}" fill="${c}"/>`;
+const pine=(x,b,h)=>`<rect x="${x-3}" y="${b-h}" width="6" height="${h}" fill="#5b4632"/><ellipse cx="${x}" cy="${b-h}" rx="${h*.55}" ry="${h*.18}" fill="#3e5a34"/>`;
+const temple=(x,b,w,c='#f4efe6')=>{const h=w*.55,n=6,cw=w/(n*2-1);let s=`<rect x="${x-w*.08}" y="${b-10}" width="${w*1.16}" height="10" fill="${c}"/><rect x="${x-w*.04}" y="${b-18}" width="${w*1.08}" height="8" fill="${c}"/>`;for(let i=0;i<n;i++)s+=`<rect x="${x+i*cw*2}" y="${b-18-h}" width="${cw}" height="${h}" fill="${c}"/>`;s+=`<rect x="${x-w*.04}" y="${b-30-h}" width="${w*1.08}" height="12" fill="${c}"/><path d="M${x-w*.06},${b-30-h} L${x+w/2},${b-30-h-w*.2} L${x+w*1.06},${b-30-h}Z" fill="${c}"/>`;return s};
+const arches=(x,b,w,h,n,c='#d9b98a',tiers=1)=>{let s='';for(let t=0;t<tiers;t++){const by=b-t*h,aw=w/n,r=aw*.32;let d=`M${x},${by} V${by-h} H${x+w} V${by}Z`;for(let i=0;i<n;i++){const cx=x+aw*i+aw/2;d+=` M${cx-r},${by} V${by-h*.55} A${r},${r} 0 0 1 ${cx+r},${by-h*.55} V${by}Z`}s+=`<path d="${d}" fill="${c}" fill-rule="evenodd" stroke="rgba(0,0,0,.12)"/>`;w*=t===tiers-2?1:1}return s};
+const walls=(x,b,w,h,c='#c9a77a')=>{let d=`M${x},${b} V${b-h}`;for(let i=0;i<w;i+=24)d+=` H${x+i+12} V${b-h-10} H${x+i+24} V${b-h}`;d+=` V${b}Z`;const g=x+w/2;return `<path d="${d}" fill="${c}"/><path d="M${g-22},${b} V${b-h*.55} A22,22 0 0 1 ${g+22},${b-h*.55} V${b}Z" fill="#3a2a1d"/><rect x="${g-40}" y="${b-h-30}" width="18" height="${h+30}" fill="${c}"/><rect x="${g+22}" y="${b-h-30}" width="18" height="${h+30}" fill="${c}"/>`};
+const boat=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-40,0 H40 L28,14 H-28Z" fill="#6b3b22"/><path d="M0,0 V-52" stroke="#4b2c1a" stroke-width="3"/><path d="M-26,-48 H26 V-14 H-26Z" fill="#efe2c8"/><path d="M-26,-34 H26" stroke="#9e2a2b" stroke-width="5"/></g>`;
+const tents=(x,b,n)=>{let s='';for(let i=0;i<n;i++){const tx=x+i*46+(i%2)*8;s+=`<path d="M${tx},${b} L${tx+20},${b-26} L${tx+40},${b}Z" fill="#e9dcc0" stroke="#a88b5e"/>`}return s};
+const soldiers=(x,b,n,c='#3a2a1d')=>{let s='';for(let i=0;i<n;i++){const sx=x+i*16;s+=`<rect x="${sx}" y="${b-22}" width="7" height="22" fill="${c}"/><circle cx="${sx+3.5}" cy="${b-26}" r="4" fill="${c}"/><path d="M${sx+9},${b-2} V${b-36}" stroke="${c}" stroke-width="1.5"/><rect x="${sx-4}" y="${b-18}" width="6" height="12" fill="#9e2a2b"/>`}return s};
+const river=(y,c='#7cc3d1')=>`<path d="M0,${y} C200,${y-14} 400,${y+18} 600,${y} S1000,${y-16} 1200,${y+6} V${y+26} C1000,${y+10} 800,${y+40} 600,${y+22} S200,${y+12} 0,${y+24}Z" fill="${c}"/>`;
+const sea=(y,c)=>`<rect y="${y}" width="1200" height="${300-y}" fill="${c}"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${80+i*190},${y+22+i%2*30} q12,-6 24,0 t24,0" stroke="#ffffff" stroke-opacity=".5" fill="none" stroke-width="2"/>`).join('');
+const theatre=(x,b,r,c='#d9c29a')=>{let s=`<path d="M${x-r},${b} A${r},${r*.45} 0 0 1 ${x+r},${b}Z" fill="${c}"/>`;for(let i=1;i<5;i++)s+=`<path d="M${x-r*i/5},${b} A${r*i/5},${r*.45*i/5} 0 0 1 ${x+r*i/5},${b}" fill="none" stroke="rgba(0,0,0,.18)"/>`;return s};
+const colos=(x,b,w,h)=>arches(x,b,w,h/3,12,'#d8b47e',3)+`<path d="M${x+w*.72},${b-h} L${x+w},${b-h*1.08} V${b} H${x+w*.72}Z" fill="#c49c62" opacity=".6"/>`;
+const vines=(y0,n)=>{let s='';for(let i=0;i<n;i++)s+=`<path d="M0,${y0+i*14} Q600,${y0+i*14-18} 1200,${y0+i*14}" stroke="#55703a" stroke-width="4" stroke-dasharray="6 8" fill="none"/>`;return s};
+const blocks=(x,b)=>[0,1,2,3,4].map(i=>`<rect x="${x+i*34+(i>2?-60:0)}" y="${b-22-(i>2?22:0)}" width="30" height="22" fill="#f7f7f4" stroke="#bdbdb6"/>`).join('');
+const SCN={
+start:()=>{seed=3;return sky('#ffd9a0','#ffeed4')+sun(980,80,46,'#ffb347')+hill(150,18,'#c9b38a')+hill(190,14,'#a8b27a',1.4)+theatre(380,212,150)+temple(640,200,110)+river(240)+hill(268,6,'#8ea064',2)+cyp(120,280,80)+cyp(150,282,60)+olive(1080,285,28)},
+0:()=>{seed=5;return sky('#9fd3ea','#e6f4f8')+sun(160,70,34,'#fff1b8')+mtns(170,60,'#b7c2c8',false,7)+hill(170,16,'#b7b98a')+temple(520,190,140)+vines(205,4)+river(262)+cyp(60,295,90)+cyp(1120,296,110)+olive(940,296,30)},
+1:()=>{seed=11;return sky('#f6b98c','#fde3c4')+sun(900,90,40,'#ff9a5c')+mtns(160,110,'#9f8a7c',false,8)+hill(180,22,'#8f9a62')+hill(225,10,'#75864d',1.6)+soldiers(140,250,14)+soldiers(760,252,12,'#2c2018')+pine(620,262,70)+pine(1060,270,90)},
+2:()=>{seed=17;return sky('#7fb6e0','#dff0fb')+mtns(230,190,'#8b99a8',true,6)+mtns(260,130,'#a5afb9',true,9)+hill(255,10,'#c9d1d6')+`<path d="M600,300 L560,280 L680,262 L590,246 L660,232" stroke="#9e8466" stroke-width="10" fill="none" stroke-linejoin="round"/>`+`<rect x="700" y="236" width="14" height="30" rx="7" fill="#e8e1d4"/><text x="707" y="256" font-size="9" text-anchor="middle" fill="#5b4632">M</text>`+pine(180,292,70)+pine(240,296,55)},
+3:()=>{seed=23;return sky('#a6cbe0','#eef5f7')+mtns(150,90,'#a9b4bd',true,9)+hill(185,8,'#c4c58f')+walls(300,240,620,60)+tents(110,262,4)+tents(940,266,4)+`<path d="M640,150 V110" stroke="#5b4632" stroke-width="3"/><rect x="628" y="96" width="24" height="18" fill="#9e2a2b"/><circle cx="640" cy="92" r="6" fill="#e2a72e"/>`+hill(270,4,'#a4a86e',2)},
+4:()=>{seed=29;return sky('#86c5e0','#e8f6fb')+sun(1000,70,36,'#fff3c2')+hill(150,30,'#b9a979')+`<g>${[0,1,2,3,4,5,6].map(i=>`<rect x="${160+i*70}" y="${150-(i%3)*18}" width="50" height="${46+(i%3)*18}" fill="#efe3cc"/><path d="M${155+i*70},${150-(i%3)*18} h60 l-30,-16Z" fill="#b5523b"/>`).join('')}</g>`+`<rect x="880" y="110" width="40" height="100" fill="#efe3cc"/><rect x="872" y="96" width="56" height="16" fill="#d7c7a8"/><circle cx="900" cy="88" r="10" fill="#ffcf5a"/>`+sea(200,'#2f8ea3')+boat(330,236)+boat(640,252,.8)+boat(1020,240,.9)},
+5:()=>{seed=31;return sky('#bfe0ef','#f5fafc')+mtns(170,120,'#e9eaea',false,7)+mtns(175,70,'#d7d9d8',false,9)+hill(190,10,'#b6b884')+blocks(860,214)+temple(420,215,130)+[90,170,250,700,780].map((x,i)=>olive(x,262+i%2*14,24+i%3*6)).join('')+hill(262,6,'#93a35f',2)+cyp(1100,292,90)},
+6:()=>{seed=37;return sky('#ffc98f','#fff0d8')+sun(250,90,50,'#ffa94d')+hill(170,14,'#c7b07e')+`<g>${[0,1,2,3].map(i=>`<rect x="${790+i*60}" y="${150+i%2*10}" width="46" height="40" fill="#efe3cc"/>`).join('')}</g>`+arches(0,232,1200,48,20,'#d9b98a')+arches(0,184,1200,30,32,'#e2c597')+hill(250,8,'#a7ad6c',2)+cyp(120,292,96)+cyp(160,294,72)+cyp(1040,292,100)+cyp(1080,294,80)},
+portes:()=>{seed=41;return sky('#f3a87c','#ffe2c4')+sun(600,90,56,'#ff9248')+hill(150,24,'#b8a476')+colos(820,150,200,70)+temple(300,160,90)+walls(140,250,920,70,'#cfa874')+cyp(70,292,100)+cyp(1140,292,100)},
+roma:()=>{seed=43;return sky('#ff9f7a','#ffd9a8')+sun(200,100,60,'#ffcf6b')+hill(170,20,'#b49a6e')+colos(470,240,300,140)+temple(860,210,130)+pine(130,262,90)+pine(1100,270,100)+cyp(990,292,110)+hill(268,4,'#9a8a5b',2)}
+};
+const scene=k=>`<div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">${SCN[k]()}</svg></div>`;
+
+/* ---------- carte et jauge ---------- */
+function pos(){let k=0;while(k<7&&done(S[k].id))k++;return k<7?k:(finished()?9:8)}
+function drawMap(){
+ const p=pos();let h=`<rect width="1000" height="380" style="fill:var(--land)"/>
+ <path d="M0,380 L0,290 C150,280 300,320 420,300 C500,288 530,215 590,210 C650,205 660,250 700,275 C760,310 850,340 1000,340 L1000,380Z" style="fill:var(--sea)"/>`;
+ seed=7;for(let i=0;i<10;i++){const x=290+i*20+rnd()*10,y=150-(i%3)*22,w=26+rnd()*12;h+=`<path d="M${x-w},${y} L${x},${y-36-rnd()*10} L${x+w},${y}Z" style="fill:var(--mtn)" opacity=".75"/>`}
+ h+=`<g style="fill:var(--mut)" font-size="20" opacity=".55" letter-spacing="6"><text x="70" y="240">GALLIA</text><text x="420" y="205">ALPES</text><text x="660" y="110">ITALIA</text><text x="160" y="355" style="fill:#fff">MARE NOSTRUM</text></g>`;
+ const road=PT.map(q=>q.join(',')).join(' ');
+ h+=`<polyline points="${road}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${road}" fill="none" stroke="#9e2a2b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+ if(p>0)h+=`<polyline points="${PT.slice(0,p+1).map(q=>q.join(',')).join(' ')}" fill="none" stroke="#e2a72e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const lab=(x,y,a,b,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="18" style="fill:var(--ink)" paint-order="stroke" stroke-width="5" stroke-linejoin="round" class="halo">${a}</text>`+(b?`<text x="${x}" y="${y+16}" text-anchor="${anchor}" font-size="13" font-family="Source Sans 3,sans-serif" font-weight="600" style="fill:var(--mut)" paint-order="stroke" stroke-width="4" class="halo">${b}</text>`:'');
+ h+=`<g class="nd" data-go="start" tabindex="0" role="button" aria-label="Départ : Lugdunum"><rect x="66" y="66" width="28" height="28" rx="4" fill="#9e2a2b" stroke="#fff" stroke-width="3"/>${lab(80,118,'Lugdunum','Lyon · départ')}</g>`;
+ S.forEach((s,i)=>{const [x,y]=PT[i+1],o=open(i),d=done(s.id),fill=d?'#e2a72e':o?'#fff':'#c4bcae';
+  const up=i===3;h+=`<g class="nd${o?'':' lock'}" data-go="${i}" tabindex="0" role="button" aria-label="Étape ${i+1}, ${ST[i][0]}${d?', terminée':o?'':', fermée'}"><circle class="c" cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="#9e2a2b" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" fill="#5a1517">${i+1}</text>${up?lab(x,y-44,ST[i][0],ST[i][1]):lab(x,y+38,ST[i][0],ST[i][1])}</g>`});
+ const [gx,gy]=PT[8],go=gates();
+ h+=`<g class="nd${go?'':' lock'}" data-go="portes" tabindex="0" role="button" aria-label="Les portes de Rome"><rect x="${gx-20}" y="${gy-22}" width="40" height="34" fill="${P.plan&&P.frise?'#e2a72e':go?'#fff':'#c4bcae'}" stroke="#9e2a2b" stroke-width="3"/><path d="M${gx-8},${gy+12} V${gy-2} A8,8 0 0 1 ${gx+8},${gy-2} V${gy+12}Z" fill="#9e2a2b"/>${lab(gx-6,gy+34,'Portes','épreuves finales')}</g>`;
+ const [rx,ry]=PT[9];
+ h+=`<g class="nd${finished()||P.free?'':' lock'}" data-go="roma" tabindex="0" role="button" aria-label="Arrivée : Roma"><circle class="c" cx="${rx}" cy="${ry}" r="22" fill="${finished()?'#e2a72e':'#fff'}" stroke="#9e2a2b" stroke-width="4"/><path d="M${rx},${ry-12} l3.5,8 8.5,.6 -6.5,5.5 2,8.4 -7.5,-4.6 -7.5,4.6 2,-8.4 -6.5,-5.5 8.5,-.6Z" fill="#9e2a2b"/>${lab(rx-4,ry-34,'Roma','arrivée')}</g>`;
+ const [tx,ty]=PT[p];
+ h+=`<g class="trav" pointer-events="none"><g transform="translate(${tx+(p===8?22:14)},${ty-18})"><path d="M0,0 V-40" stroke="#1f1a24" stroke-width="3"/><path d="M0,-40 L30,-32 L0,-24Z" fill="#e2a72e" stroke="#1f1a24" stroke-width="1.5"/><text x="4" y="-46" font-size="15" style="fill:var(--ink)" paint-order="stroke" stroke-width="4" class="halo">Vous</text></g></g>`;
+ $('#map').innerHTML=h;
+ document.querySelectorAll('#map .halo').forEach(t=>t.style.stroke='var(--land)');
+}
+function gauge(){
+ const per=S.map(s=>[1,2,3,4].filter(k=>pass(s.id,k)).length);
+ const tot=per.reduce((a,b)=>a+b,0)+(P.plan?1:0)+(P.frise?1:0)+((P.best||0)>=8?1:0),max=31,pc=Math.round(tot/max*100),km=Math.round(1100*tot/max);
+ const g=$('#gauge');g.setAttribute('aria-valuenow',pc);
+ g.innerHTML=`<div class="lab"><span>Distance parcourue : environ ${km} km sur 1 100 · ${tot} / ${max} épreuves</span><span class="pct">${pc} %</span></div><div class="bar"><i style="width:${lastPc}%"></i></div>`;
+ const bi=g.querySelector('.bar i');requestAnimationFrame(()=>{bi.style.width=pc+'%'});lastPc=pc;
+}
+function refresh(){drawMap();gauge()}
+
+/* ---------- vues ---------- */
+function goTo(k){if(k==='portes'&&!gates())return flash('Les portes de Rome s\'ouvriront quand vous aurez terminé les 7 étapes.');
+ if(k==='roma'&&!(finished()||P.free))return flash('Pour entrer dans Rome, réussissez les trois épreuves des portes : plan, frise et défi (8 / 10 ou plus).');
+ if(typeof k==='number'&&!open(k))return flash(`L\'étape ${k+1} est encore fermée : terminez d\'abord l\'étape ${k}.`);
+ at=k;step=0;qs=null;render();V.scrollIntoView({behavior:'smooth',block:'start'})}
+function flash(t){const m=$('#flash');if(m){m.textContent=t;m.hidden=false}else{at='start';render();$('#flash').textContent=t;$('#flash').hidden=false}}
+function render(){
+ if(at==='start')V.innerHTML=startV();else if(at==='portes')V.innerHTML=portesV();else if(at==='roma')V.innerHTML=romaV();else V.innerHTML=stationV(at);
+ refresh();
+}
+const shell=(k,head,body)=>`<section class="stage">${scene(k)}<div class="inner"><div class="head">${head}</div><p class="msg ko" id="flash" hidden></p>${body}</div></section>`;
+
+function startV(){
+ const p=pos();
+ return shell('start',`<p class="kick">Départ · Lugdunum (Lyon)</p><h2>Préparez votre voyage</h2><p class="part">Environ 1 100 km de voie romaine vous séparent de Rome.</p>`,
+ `<div class="box" style="margin-top:18px"><p style="margin-top:0">Votre route compte <strong>7 étapes</strong>, une pour chaque sous-partie de la fiche. À chaque étape :</p>
+ <ul><li><b>Lire</b> la partie de la fiche ;</li><li><b>1 · Mémoriser</b> : un texte à trous ;</li><li><b>2 · Comprendre</b> : expliquer le pourquoi et le comment ;</li><li><b>3 · Appliquer</b> : résoudre une situation nouvelle ;</li><li><b>4 · Analyser</b> : trier et relier les éléments.</li></ul>
+ <p>Étape réussie = une <strong>récompense</strong> : une blague ou un mini-jeu. Aux portes de Rome, il vous restera trois épreuves : reconstituer le plan, classer la frise et réussir le défi final.</p>
+ <p class="note" style="margin:0">Durée : environ 1 h 30 à 2 h en tout. Mieux vaut voyager en plusieurs fois : vous retiendrez davantage en revenant à quelques jours d'intervalle.</p></div>
+ <div class="row"><button class="pri" data-go="${p>=8?(p===9?'roma':'portes'):p}">${p===0&&!st(S[0].id).g?'Prendre la route →':'Reprendre la route →'}</button></div>`);
+}
+
+function stationV(i){
+ const s=S[i],im=IMG[s.id];
+ const head=`<p class="kick">Étape ${i+1} sur 7 · ${ST[i][0]} (${ST[i][1]})</p><h2>${s.id}. ${s.t}</h2><p class="part">Partie ${s.part}. ${PARTS[s.part]}</p>`;
+ let b=`<div class="steps">${STEPS.map((t,k)=>`<button data-step="${k}" class="${k===step?'on':''}">${k?k+' · ':''}${t[0]}${pass(s.id,k)?' ✓':''}</button>`).join('')}</div>
+ ${step?`<p class="note"><strong>${STEPS[step][1].split(':')[0]}</strong> :${STEPS[step][1].split(':').slice(1).join(':')}</p>`:''}`;
+ const nxt=step<4?`<button class="pri" data-step="${step+1}">Étape suivante : ${STEPS[step+1][0]} →</button>`:'';
+ if(step===0){
+  b+=`<figure class="${im[3]?'tall':''}"><img src="img/${s.id}.jpg" alt="${im[0]}" loading="lazy"><figcaption>${im[0]} <a href="${im[2]}" target="_blank" rel="noopener">${im[1]}, via Wikimedia Commons</a></figcaption></figure>
+  <div class="box" id="read"><ul>${s.pts.map(p=>`<li>${rich(p)}</li>`).join('')}</ul></div>
+  <div class="row"><button id="mask">Masquer les mots-clés</button><button class="pri" data-step="1">J'ai lu, je mémorise →</button></div>
+  <p class="note" style="margin-top:12px">Astuce : masquez les mots-clés, essayez de les retrouver de mémoire, puis cliquez sur chacun pour le révéler.</p>`;
+ }else if(step===1){
+  const ans=[...s.gap.matchAll(/\{(.+?)\}/g)].map(m=>m[1]),opts=shuf([...new Set(ans)]);let k=0;
+  b+=`<div class="box gap" id="gap" data-ans='${JSON.stringify(ans).replace(/'/g,'&#39;')}'>${s.gap.replace(/\{(.+?)\}/g,()=>`<select data-a="${k++}" aria-label="Mot manquant"><option value="">……</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`)}</div>
+  <div class="row"><button class="pri" id="chk">Vérifier</button><button data-step="0">Relire la fiche</button></div><p class="msg" id="gm"></p>`;
+ }else if(step===2||step===3){
+  const L=step===2?s.q:s.app;
+  b+=`<div class="box" id="quiz">${L.map((q,n)=>`<div class="q"><p>${q[0]}</p><div class="opts">${shuf(q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}</div>
+  <p class="msg" id="qm"></p><div class="row"><button id="redo">Recommencer</button>${nxt}</div>`;
+ }else{
+  const A=s.ana;
+  b+=`<div class="box"><p style="margin:0 0 12px;font-weight:600">${A.i}</p><ul class="list" id="ana">${shuf(A.it.map((x,k)=>[x,k])).map(([x,k])=>`<li class="cl" data-k="${k}"><select aria-label="Catégorie"><option value="">Classer…</option>${A.c.map((c,ci)=>`<option value="${ci}">${c}</option>`).join('')}</select><span>${x[0]}</span></li>`).join('')}</ul></div>
+  <div class="row"><button class="pri" id="achk">Vérifier</button><button data-step="0">Relire la fiche</button></div><p class="msg" id="am"></p>`;
+ }
+ b+=`<div id="rw">${rewardV(i)}</div>`;
+ return shell(i,head,b);
+}
+
+function rewardV(i){
+ const s=S[i];
+ if(!done(s.id)){const left=[1,2,3,4].filter(k=>!pass(s.id,k)).map(k=>STEPS[k][0].toLowerCase());
+  return `<div class="reward"><h3>Récompense de l'étape</h3><p style="margin:0">Elle vous attend quand vous aurez réussi les quatre épreuves. Encore à réussir : ${left.join(', ')}.</p></div>`}
+ const r=REW[i],next=i<6?`<button class="pri" data-go="${i+1}">Reprendre la route vers ${ST[i+1][0]} →</button>`:`<button class="pri" data-go="portes">Rejoindre les portes de Rome →</button>`;
+ let c='';
+ if(r.k==='joke')c=`<h3>Une blague pour la route</h3><p class="joke">${r.q}</p><button id="chute">Voir la chute</button><p class="chute" id="ch" hidden>${r.a}</p>`;
+ if(r.k==='roman')c=`<h3>Mini-jeu : les chiffres romains</h3><p style="margin-top:0">Les Romains écrivaient leurs dates ainsi. Traduisez ces dates de la fiche en chiffres arabes. Rappel : I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 ; un petit chiffre placé avant un grand se retranche (IV = 4, XL = 40, CD = 400).</p>
+  <ul class="list">${[['DIX',509,'av. J.-C. : naissance de la République'],['XLIV',44,'av. J.-C. : mort de César'],['CCXII',212,'édit de Caracalla'],['CCCXIII',313,'Constantin autorise le christianisme'],['CDLXXVI',476,'chute de l\'Empire d\'Occident']].map(([r,n,l])=>`<li class="cl"><input class="num" type="number" inputmode="numeric" data-n="${n}" aria-label="Valeur de ${r}"><span><strong class="secret" style="font-size:20px">${r}</strong> · ${l}</span></li>`).join('')}</ul>
+  <div class="row"><button class="pri" id="rchk">Vérifier</button></div><p class="msg" id="rm"></p>`;
+ if(r.k==='memory'){mem=mem||{cards:shuf([['aqua','eau'],['via','route'],['miles','soldat'],['rex','roi'],['civis','citoyen'],['urbs','ville']].flatMap((p,k)=>[{t:p[0],k},{t:p[1],k}])),up:[],ok:[],tries:0};
+  c=`<h3>Mini-jeu : le memory latin</h3><p style="margin-top:0">Retrouvez les paires : un mot latin et sa traduction. Ces mots latins ont donné beaucoup de mots français (aquarium, civique, urbain, militaire…).</p><div class="mem" id="mem">${mem.cards.map((x,n)=>`<button data-m="${n}" class="${mem.ok.includes(x.k)?'ok':mem.up.includes(n)?'up':''}">${mem.ok.includes(x.k)||mem.up.includes(n)?x.t:'SPQR'}</button>`).join('')}</div><p class="msg ${mem.ok.length===6?'ok':''}" id="mm">${mem.ok.length===6?`Bravo, toutes les paires trouvées en ${mem.tries} essais !`:`Essais : ${mem.tries}`}</p>`}
+ if(r.k==='cesar'){const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  c=`<h3>Mini-jeu : le code de César</h3><p style="margin-top:0">Jules César chiffrait ses messages secrets en décalant chaque lettre de 3 rangs dans l'alphabet : A devient D, B devient E… Déchiffrez ce message envoyé par l'empereur :</p>
+  <p class="secret">WRXV OHV FKHPLQV PHQHQW D URPH</p>
+  <div class="code">Message chiffré : ${[...AB].map(x=>AB[(AB.indexOf(x)+3)%26]).join(' ')}<br>Message clair :&nbsp;&nbsp;&nbsp;${[...AB].join(' ')}</div>
+  <div class="row"><input class="txt" id="cz" aria-label="Votre message déchiffré" placeholder="Votre réponse"><button class="pri" id="czb">Vérifier</button></div><p class="msg" id="czm"></p>`}
+ return `<div class="reward">${c}<div class="row">${next}</div></div>`;
+}
+
+function portesV(){
+ const head=`<p class="kick">Les portes de Rome</p><h2>Trois épreuves avant d'entrer</h2><p class="part">Les gardes ne laissent entrer que les voyageurs qui maîtrisent toute la fiche.</p>`;
+ let b=`<div class="sub">${[['plan','Le plan',P.plan],['frise','La frise',P.frise],['defi','Le défi final',(P.best||0)>=8]].map(([k,t,d])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}${d?' ✓':''}</button>`).join('')}</div><div id="subv">`;
+ if(sub==='plan'){planO=planO||shuf(S.map(s=>s.id));
+  b+=`<p class="note">La fiche a deux parties : <strong>A. ${PARTS.A}</strong> et <strong>B. ${PARTS.B}</strong>. Pour chaque titre, choisissez sa place dans le plan.</p><div class="box"><ul class="list" id="pl">${planO.map(id=>`<li class="cl" data-id="${id}"><select aria-label="Place du titre"><option value="">Place…</option>${S.map(x=>`<option>${x.id}</option>`).join('')}</select><span>${S.find(s=>s.id===id).t}</span></li>`).join('')}</ul></div>
+  <div class="row"><button class="pri" id="pchk">Vérifier</button></div><p class="msg" id="pm"></p>`}
+ if(sub==='frise'){order=order||shuf(EV.map((_,i)=>i));
+  b+=`<p class="note">Du plus ancien (en haut) au plus récent (en bas). Utilisez les flèches, puis vérifiez. Les dates des événements bien placés apparaissent.</p><div class="box"><ol class="list" id="fl">${order.map((k,i)=>`<li data-k="${k}"><span>${EV[k][1]}<span class="yr" hidden> · ${yr(EV[k][0])}</span></span><span class="mv"><button data-up="${i}" aria-label="Monter">↑</button><button data-dn="${i}" aria-label="Descendre">↓</button></span></li>`).join('')}</ol></div>
+  <div class="row"><button class="pri" id="fchk">Vérifier</button><button id="fmix">Mélanger</button></div><p class="msg" id="fmm"></p>`}
+ if(sub==='defi')b+=defiV();
+ b+=`</div>${finished()?'<div class="row"><button class="pri" data-go="roma">Entrer dans Rome →</button></div>':''}`;
+ return shell('portes',head,b);
+}
+function defiV(){
+ if(!D){const pool=S.flatMap(s=>[...s.q,...s.app].map(q=>({s:s.id,q})));D={qs:shuf(pool).slice(0,10),i:0,ok:0}}
+ if(D.i>=10){P.best=Math.max(P.best||0,D.ok);save();
+  return `<p class="score">${D.ok} / 10</p><p>${D.ok>=8?'Excellent, les gardes vous saluent !':D.ok>=5?'Presque ! Il faut 8 / 10 : revoyez les étapes les moins sûres et retentez.':'Reprenez quelques étapes du voyage, puis retentez le défi.'}</p><div class="row"><button class="pri" id="again">Nouveau défi</button></div>`}
+ const c=D.qs[D.i];
+ return `<p class="note">Question ${D.i+1} / 10 · sous-partie ${c.s} · il faut 8 bonnes réponses pour passer.</p><div class="box"><p style="margin:0 0 12px;font-weight:700;font-size:19px">${c.q[0]}</p><div class="opts" id="dop">${shuf(c.q[1].map((o,j)=>[o,j])).map(([o,j])=>`<button data-j="${j}">${o}</button>`).join('')}</div></div><p class="msg" id="dm"></p>`;
+}
+function romaV(){
+ const n=P.name||'';const d=new Date();
+ return shell('roma',`<p class="kick">Arrivée · Roma</p><h2>Bienvenue à Rome, voyageur !</h2><p class="part">Vous avez parcouru les 1 100 km de la voie et franchi toutes les épreuves.</p>`,
+ `<div class="row" style="margin-bottom:16px"><label for="nm">Votre nom pour le diplôme</label><input class="txt" style="max-width:320px;text-transform:none" id="nm" value="${n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}"></div>
+ <div class="dipl"><p style="margin:0">Le Sénat et le peuple romain déclarent que</p><p class="big" id="dn">${n?n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'):'…………'}</p><p style="margin:0">a voyagé de Lugdunum à Roma et maîtrise la fiche<br><strong>sur Rome, de la République à l'Empire</strong>.</p><p class="big" style="font-size:clamp(22px,4vw,32px)">Civis Romanus sum</p><p class="note" style="margin:0">« Je suis citoyen romain » · le ${d.toLocaleDateString('fr-FR')} · meilleur défi : ${P.best||0} / 10</p></div>
+ <p class="note" style="margin-top:12px">Faites une capture d'écran de votre diplôme pour le montrer à votre professeur.</p>
+ <div class="reward"><h3>Dernière blague, offerte par l'empereur</h3><p class="joke">Que dit un voyageur qui arrive enfin à Rome après 1 100 km de marche ?</p><button id="chute">Voir la chute</button><p class="chute" id="ch" hidden>« Veni, vidi… vidé ! » (Je suis venu, j'ai vu… et je suis épuisé !) César, lui, disait « Veni, vidi, vici » : je suis venu, j'ai vu, j'ai vaincu.</p></div>`);
+}
+
+/* ---------- interactions ---------- */
+const mapClick=e=>{const g=e.target.closest('.nd');if(!g)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const k=g.dataset.go;goTo(/^\d$/.test(k)?+k:k)};
+$('#map').addEventListener('click',mapClick);$('#map').addEventListener('keydown',mapClick);
+V.addEventListener('click',e=>{
+ const t=e.target.closest('button,b');if(!t)return;
+ if(t.tagName==='B'){if(t.closest('.hide'))t.classList.add('seen');return}
+ if(t.dataset.go!=null){const k=t.dataset.go;return goTo(/^\d$/.test(k)?+k:k)}
+ if(t.dataset.step!=null){step=+t.dataset.step;qs=null;return render()}
+ if(t.dataset.sub){sub=t.dataset.sub;return render()}
+ const s=typeof at==='number'?S[at]:null;
+ if(t.id==='mask'){const r=$('#read');r.classList.toggle('hide');r.querySelectorAll('b').forEach(b=>b.classList.remove('seen'));t.textContent=r.classList.contains('hide')?'Afficher les mots-clés':'Masquer les mots-clés';return}
+ if(t.id==='chk'){const ans=JSON.parse($('#gap').dataset.ans);let ok=0;
+  V.querySelectorAll('#gap select').forEach(sl=>{const g=sl.value===ans[sl.dataset.a];sl.className=g?'good':'bad';ok+=g});
+  const m=$('#gm');if(ok===ans.length){st(s.id).g=true;save();refreshRw();m.className='msg ok';m.innerHTML='Parfait, tout est juste ! <button class="pri" data-step="2" style="margin-left:8px">Étape suivante : Comprendre →</button>'}
+  else{m.className='msg ko';m.textContent=`${ok} / ${ans.length} bonnes réponses. Corrigez les cases en rouge.`}return}
+ if(t.id==='achk'){const A=s.ana;let ok=0;
+  V.querySelectorAll('#ana li').forEach(li=>{const sl=li.querySelector('select'),g=sl.value!==''&&+sl.value===A.it[+li.dataset.k][1];li.className='cl '+(g?'good':'bad');ok+=g});
+  const m=$('#am');if(ok===A.it.length){st(s.id).n=true;save();refreshRw();m.className='msg ok';m.textContent=done(s.id)?'Analyse réussie : l\'étape est terminée, découvrez votre récompense !':'Analyse réussie ! Il vous reste des épreuves sans ✓ pour terminer l\'étape.'}
+  else{m.className='msg ko';m.textContent=`${ok} / ${A.it.length} bien classés. Réfléchissez au lien entre les éléments en rouge, puis corrigez.`}return}
+ if(t.closest('#quiz')){const qd=t.closest('.q');if(qd.dataset.d)return;qd.dataset.d=1;
+  const good=t.dataset.j==='0';t.classList.add(good?'good':'bad');if(!good)qd.querySelector('[data-j="0"]').classList.add('good');
+  qs=qs||[];qs.push(good);const tot=V.querySelectorAll('#quiz .q').length,key=step===2?'q':'a';
+  if(qs.length===tot){const n=qs.filter(Boolean).length,x=st(s.id);x[key]=Math.max(x[key]||0,n);save();refreshRw();
+   const m=$('#qm');m.className='msg '+(n>=2?'ok':'ko');m.textContent=n>=2?(done(s.id)?`${n} / ${tot} : étape terminée, découvrez votre récompense !`:`${n} / ${tot} : bravo, épreuve validée !`):`${n} / ${tot} : relisez la fiche et recommencez.`}
+  return}
+ if(t.id==='redo'){qs=null;return render()}
+ if(t.id==='chute'){$('#ch').hidden=false;t.hidden=true;return}
+ if(t.id==='rchk'){let ok=0;V.querySelectorAll('.num').forEach(n=>{const g=+n.value===+n.dataset.n;n.className='num '+(g?'good':'bad');ok+=g});const m=$('#rm');m.className='msg '+(ok===5?'ok':'ko');m.textContent=ok===5?'Optime ! (« Très bien ! » en latin) Vous lisez les chiffres romains comme un vrai scribe.':`${ok} / 5. Indice : CD = 500 − 100 = 400.`;return}
+ if(t.dataset.m!=null){const n=+t.dataset.m,c=mem.cards[n];if(mem.ok.includes(c.k)||mem.up.includes(n)||mem.up.length===2)return;mem.up.push(n);
+  if(mem.up.length===2){mem.tries++;const [a,b]=mem.up.map(x=>mem.cards[x]);if(a.k===b.k){mem.ok.push(a.k);mem.up=[];$('#rw').innerHTML=rewardV(at)}else{$('#rw').innerHTML=rewardV(at);setTimeout(()=>{mem.up=[];$('#rw').innerHTML=rewardV(at)},1000)}}else $('#rw').innerHTML=rewardV(at);return}
+ if(t.id==='czb'){const v=$('#cz').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');const m=$('#czm');
+  if(v==='TOUSLESCHEMINSMENENTAROME'){m.className='msg ok';m.textContent='Message déchiffré : « Tous les chemins mènent à Rome ». César serait fier de vous !'}else{m.className='msg ko';m.textContent='Pas encore… Cherchez chaque lettre dans la ligne du haut et lisez celle qui est juste en dessous.'}return}
+ if(t.dataset.up!=null||t.dataset.dn!=null){const i=+(t.dataset.up??t.dataset.dn),j=t.dataset.up!=null?i-1:i+1;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render();V.querySelector(`[data-${t.dataset.up!=null?'up':'dn'}="${j}"]`)?.focus();return}
+ if(t.id==='fmix'){order=null;return render()}
+ if(t.id==='fchk'){let ok=0;V.querySelectorAll('#fl li').forEach((li,i)=>{const g=+li.dataset.k===i;li.className=g?'good':'bad';ok+=g;if(g)li.querySelector('.yr').hidden=false});
+  const m=$('#fmm');if(ok===10){P.frise=true;save();refresh();m.className='msg ok';m.textContent='Chronologie parfaite : épreuve de la frise réussie !'}else{m.className='msg ko';m.textContent=`${ok} / 10 événements bien placés.`}return}
+ if(t.id==='pchk'){let ok=0;V.querySelectorAll('#pl li').forEach(li=>{const g=li.querySelector('select').value===li.dataset.id;li.className='cl '+(g?'good':'bad');ok+=g});
+  const m=$('#pm');if(ok===7){P.plan=true;save();refresh();m.className='msg ok';m.textContent='Plan reconstitué : épreuve du plan réussie !'}else{m.className='msg ko';m.textContent=`${ok} / 7 titres bien placés.`}return}
+ if(t.closest('#dop')){if(D.lock)return;D.lock=1;const g=t.dataset.j==='0';t.classList.add(g?'good':'bad');if(!g)V.querySelector('#dop [data-j="0"]').classList.add('good');if(g)D.ok++;
+  const m=$('#dm');m.className='msg '+(g?'ok':'ko');m.textContent=g?'Bonne réponse !':'Pas tout à fait…';setTimeout(()=>{D.i++;D.lock=0;render()},g?900:1800);return}
+ if(t.id==='again'){D=null;return render()}
+});
+function refreshRw(){refresh();const r=$('#rw');if(r&&typeof at==='number')r.innerHTML=rewardV(at);V.querySelectorAll('.steps button').forEach((b,k)=>{b.textContent=(k?k+' · ':'')+STEPS[k][0]+(pass(S[at].id,k)?' ✓':'')})}
+V.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){e.target.className='';const li=e.target.closest('li');if(li)li.className=li.classList.contains('cl')?'cl':''}});
+V.addEventListener('input',e=>{if(e.target.id==='nm'){P.name=e.target.value.slice(0,60);save();$('#dn').textContent=P.name||'…………'}});
+$('#tcb').addEventListener('click',()=>{const ok=$('#tc').value.trim().toUpperCase()==='SPQR';$('#fm').textContent=ok?'Accès libre activé : toutes les étapes sont ouvertes.':'Code incorrect.';if(ok){P.free=true;save();refresh()}});
+let rs=0;$('#rst').addEventListener('click',e=>{if(!rs){rs=1;e.target.textContent='Cliquez encore pour tout effacer';setTimeout(()=>{rs=0;e.target.textContent='Recommencer le voyage'},4000);return}
+ P={};save();mem=null;D=null;order=null;planO=null;at='start';rs=0;e.target.textContent='Recommencer le voyage';render()});
+render();
+}
+</script>
+</body>
+</html>
